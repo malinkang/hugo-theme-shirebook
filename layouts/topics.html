@@ -1,0 +1,104 @@
+{{ define "main" }}
+{{- $topics := partial "collect-topics.html" . -}}
+{{- $limit := 10 -}}
+<div class="sb-container sb-narrow main">
+  <header class="topics-head">
+    <h1 class="topics-title">{{ .Title | default "按话题翻" }}</h1>
+    {{- with .Description }}<p class="topics-lead">{{ . }}</p>{{ end }}
+  </header>
+
+  {{- if gt (len $topics) 0 }}
+  <nav class="topics-chips" aria-label="话题">
+    {{- range $idx, $t := $topics }}
+    <button type="button" class="topics-chip" data-target="{{ $t.id }}" aria-pressed="{{ if eq $idx 0 }}true{{ else }}false{{ end }}">
+      {{ $t.name }}<b>{{ $t.count }}</b>
+    </button>
+    {{- end }}
+  </nav>
+
+  {{- range $idx, $t := $topics }}
+  <section class="topics-panel" id="{{ $t.id }}" data-name="{{ $t.name }}" aria-label="{{ $t.name }}"{{ if ne $idx 0 }} hidden{{ end }}>
+    {{- if gt $t.momentCount 0 }}
+    <div class="topics-card">
+      <div class="topics-card-head">
+        <h2>{{ $t.name }}</h2>
+        <span>{{ $t.momentCount }} 件小事</span>
+      </div>
+      <ol class="topics-rail">
+        {{- range $i, $m := $t.items }}
+        <li class="topics-item"{{ if ge $i $limit }} hidden{{ end }}>
+          <span class="topics-when"><b>{{ $m.date }}</b>{{- with $m.st }}<span>{{ . }}</span>{{ end }}</span>
+          <a class="topics-what" href="{{ $m.u }}">{{ $m.t }}<span class="topics-from">{{ $m.p }} →</span></a>
+        </li>
+        {{- end }}
+      </ol>
+      {{- if gt $t.momentCount $limit }}
+      <button type="button" class="topics-more">展开其余 {{ sub $t.momentCount $limit }} 条</button>
+      {{- end }}
+    </div>
+    {{- end }}
+
+    {{- if gt (len $t.related) 0 }}
+    <div class="topics-card topics-related">
+      <h3>相关长文</h3>
+      <div class="topics-rel-list">
+        {{- range $t.related }}
+        <a href="{{ .RelPermalink }}">{{ .Title }}<span>{{ .Date.Format "2006.01" }}</span></a>
+        {{- end }}
+      </div>
+    </div>
+    {{- end }}
+
+    {{- if and (eq $t.momentCount 0) (eq (len $t.related) 0) }}
+    <div class="topics-card">
+      <div class="topics-card-head"><h2>{{ $t.name }}</h2><span>0 件小事</span></div>
+      <p class="sb-terms-desc">暂无匹配片段，在月度小结里用 <code>- **加粗句**</code> 记下相关小事后会自动归档到这里。</p>
+    </div>
+    {{- end }}
+  </section>
+  {{- end }}
+  {{- else }}
+  <p class="sb-terms-desc">在站点 <code>data/topics.yaml</code> 配置话题关键词后，月度小结里的小事与相关长文会自动按时间线整理在这里。</p>
+  {{- end }}
+</div>
+
+<script>
+(function () {
+  var chips = document.querySelectorAll('.topics-chip');
+  var panels = document.querySelectorAll('.topics-panel');
+  function activate(id) {
+    var found = false;
+    panels.forEach(function (p) {
+      var on = p.id === id;
+      p.hidden = !on;
+      if (on) found = true;
+    });
+    if (!found) return;
+    chips.forEach(function (c) {
+      c.setAttribute('aria-pressed', c.dataset.target === id ? 'true' : 'false');
+    });
+  }
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      activate(c.dataset.target);
+      var label = c.textContent.replace(/\d+\s*$/, '').trim();
+      history.replaceState(null, '', '#' + encodeURIComponent(label));
+    });
+  });
+  document.querySelectorAll('.topics-more').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.previousElementSibling.querySelectorAll('.topics-item[hidden]').forEach(function (li) {
+        li.hidden = false;
+      });
+      btn.remove();
+    });
+  });
+  var hash = decodeURIComponent(location.hash.slice(1));
+  if (hash) {
+    panels.forEach(function (p) {
+      if (p.id === hash || p.dataset.name === hash) activate(p.id);
+    });
+  }
+})();
+</script>
+{{ end }}

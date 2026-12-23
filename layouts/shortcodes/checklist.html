@@ -1,0 +1,20 @@
+<ul class="checklist">
+{{- range (split (trim .Inner "\n\r") "\n") -}}
+  {{- $line := trim . " \t-*" -}}
+  {{- if $line -}}
+    {{- $parts := split $line "|" -}}
+    {{- $name := trim (index $parts 0) " " -}}
+    {{- $qty := "" -}}
+    {{- if gt (len $parts) 1 -}}{{- $qty = trim (index $parts 1) " " -}}{{- end -}}
+    <li>
+      <label>
+        <input type="checkbox" onchange="this.nextElementSibling.classList.toggle('checked', this.checked)">
+        <span class="check-item{{ if $qty }} has-qty{{ end }}">
+          <span class="cl-name">{{ $name }}</span>
+          {{- with $qty }}<span class="cl-qty">{{ . }}</span>{{ end -}}
+        </span>
+      </label>
+    </li>
+  {{- end -}}
+{{- end -}}
+</ul>

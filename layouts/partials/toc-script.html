@@ -1,0 +1,69 @@
+<script>
+(function () {
+  var tocNavs = Array.prototype.slice.call(document.querySelectorAll('.sb-toc'));
+  if (!tocNavs.length) return;
+
+  var allLinks = Array.prototype.slice.call(document.querySelectorAll('.sb-toc a'));
+  var ids = [], seen = {};
+  allLinks.forEach(function (a) {
+    var id = decodeURIComponent((a.hash || '').slice(1));
+    if (id && !seen[id]) { seen[id] = 1; ids.push(id); }
+  });
+  var headings = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+
+  function setActive(activeId) {
+    tocNavs.forEach(function (nav) {
+      nav.querySelectorAll('a.is-active').forEach(function (a) { a.classList.remove('is-active'); });
+      nav.querySelectorAll('li.is-open').forEach(function (li) { li.classList.remove('is-open'); });
+      var match = Array.prototype.find.call(nav.querySelectorAll('a'), function (a) {
+        return decodeURIComponent((a.hash || '').slice(1)) === activeId;
+      });
+      if (match) {
+        match.classList.add('is-active');
+        var li = match.closest('li');
+        while (li && nav.contains(li)) {
+          li.classList.add('is-open');
+          li = li.parentElement ? li.parentElement.closest('li') : null;
+        }
+      }
+    });
+  }
+
+  function onScroll() {
+    if (!headings.length) return;
+    var threshold = Math.min(200, window.innerHeight * 0.28);
+    var cur = headings[0];
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= threshold) cur = headings[i];
+    }
+    if (cur) setActive(cur.id);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var fab = document.querySelector('.sb-toc-fab');
+  var sheet = document.getElementById('sb-toc-sheet');
+  if (fab && sheet) {
+    function toggleSheet(open) {
+      sheet.hidden = !open;
+      fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      fab.classList.toggle('is-open', open);
+    }
+    fab.addEventListener('click', function (e) {
+      e.stopPropagation();
+      toggleSheet(sheet.hidden);
+    });
+    sheet.addEventListener('click', function (e) {
+      if (e.target.closest('a')) toggleSheet(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!sheet.hidden && !sheet.contains(e.target) && !fab.contains(e.target)) toggleSheet(false);
+    });
+    function syncFab() {
+      fab.classList.toggle('is-shown', window.scrollY > 260);
+    }
+    window.addEventListener('scroll', syncFab, { passive: true });
+    syncFab();
+  }
+})();
+</script>

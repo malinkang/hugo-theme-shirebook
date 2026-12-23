@@ -1,0 +1,13 @@
+{{ define "main" }}
+<div class="sb-container sb-narrow" style="padding-top:44px;padding-bottom:56px;">
+  <article class="sb-article">
+    <header class="sb-article-head">
+      <h1 class="sb-article-title">{{ .Title }}</h1>
+      {{- with .Description }}<p class="sb-lede">{{ . }}</p>{{ end }}
+    </header>
+    {{ partial "subscribe-cards.html" . }}
+    <div class="sb-prose article-content" style="margin-top:26px;">{{ .Content }}</div>
+  </article>
+  {{ partial "comments.html" . }}
+</div>
+{{ end }}

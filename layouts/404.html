@@ -1,0 +1,13 @@
+{{ define "main" }}
+<div class="sb-container sb-narrow" style="padding:72px 20px;text-align:center;">
+  <div class="sb-article">
+    <h1 class="sb-article-title" style="font-size:42px;color:var(--sb-seal);">404</h1>
+    <p class="sb-lede" style="margin-bottom:24px;">这一页手账还没写呢，或者已经被风吹到别处去了。</p>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <a class="sb-btn sb-btn-primary" href="{{ "/" | relURL }}">回到首页</a>
+      <a class="sb-btn" href="{{ "/search/" | relURL }}">站内搜索</a>
+      <a class="sb-btn" href="{{ "/random/" | relURL }}">随机抽一页</a>
+    </div>
+  </div>
+</div>
+{{ end }}

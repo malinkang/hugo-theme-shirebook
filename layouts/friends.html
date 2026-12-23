@@ -1,0 +1,65 @@
+{{ define "main" }}
+<div class="sb-container sb-narrow" style="padding-top:44px;padding-bottom:56px;">
+  <article class="sb-article">
+    <header class="sb-article-head">
+      <h1 class="sb-article-title">{{ .Title }}</h1>
+      {{- with .Description }}<p class="sb-lede">{{ . }}</p>{{ end }}
+    </header>
+    <div class="sb-prose article-content">{{ .Content }}</div>
+  </article>
+
+  {{- with hugo.Data.friends.active }}
+  <section class="sb-friends" aria-labelledby="sb-friends-heading">
+    <h2 class="sb-friends-head" id="sb-friends-heading">常去串门</h2>
+    <ul class="sb-friends-grid">
+      {{- range . }}
+      <li class="sb-friend">
+        <a class="sb-friend-top" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+          <img class="sb-friend-avatar" src="{{ (.avatar | default "/img/avatar.svg") | relURL }}" alt="{{ .name }}" loading="lazy">
+          <span class="sb-friend-name">{{ .name }}</span>
+        </a>
+        {{- with .desc }}<p class="sb-friend-desc">{{ . }}</p>{{ end }}
+        {{- with .note }}<p class="sb-friend-note">{{ . }}</p>{{ end }}
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- with .Params.links }}
+  <section class="sb-friends" aria-labelledby="sb-links-heading">
+    <h2 class="sb-friends-head" id="sb-links-heading">常去串门</h2>
+    <ul class="sb-friends-grid">
+      {{- range . }}
+      <li class="sb-friend">
+        <a class="sb-friend-top" href="{{ .website | default .url }}" target="_blank" rel="noopener noreferrer">
+          <img class="sb-friend-avatar" src="{{ (.image | default .avatar | default "/img/avatar.svg") | relURL }}" alt="{{ .title | default .name }}" loading="lazy">
+          <span class="sb-friend-name">{{ .title | default .name }}</span>
+        </a>
+        {{- with (.description | default .desc) }}<p class="sb-friend-desc">{{ . }}</p>{{ end }}
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- with hugo.Data.friends.frozen }}
+  <section class="sb-frozen" aria-labelledby="sb-frozen-heading">
+    <h2 class="sb-friends-head" id="sb-frozen-heading">❄️ 冷冻休眠舱</h2>
+    <ul class="sb-friends-grid">
+      {{- range . }}
+      <li class="sb-friend" style="opacity:0.78;">
+        <a class="sb-friend-top" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+          <span class="sb-friend-name">{{ .name }}</span>
+        </a>
+        {{- with .desc }}<p class="sb-friend-desc">{{ . }}</p>{{ end }}
+        {{- with .note }}<p class="sb-friend-note">{{ . }}</p>{{ end }}
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{ partial "comments.html" . }}
+</div>
+{{ end }}

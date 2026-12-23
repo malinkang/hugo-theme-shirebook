@@ -1,0 +1,65 @@
+{{- $pageDisabled := or (eq .Params.comments false) (eq .Params.comment false) -}}
+{{- $siteComments := site.Params.comments -}}
+{{- $siteDisabled := and $siteComments (isset $siteComments "enabled") (eq $siteComments.enabled false) -}}
+{{- if not (or $pageDisabled $siteDisabled) -}}
+  {{- $g := site.Params.giscus -}}
+  {{- if and $siteComments $siteComments.giscus -}}
+    {{- $g = $siteComments.giscus -}}
+  {{- end -}}
+  {{- $repo := "" -}}
+  {{- $repoId := "" -}}
+  {{- $category := "" -}}
+  {{- $categoryId := "" -}}
+  {{- $mapping := "pathname" -}}
+  {{- $strict := "0" -}}
+  {{- $reactions := "1" -}}
+  {{- $emitMeta := "0" -}}
+  {{- $inputPos := "top" -}}
+  {{- $theme := "noborder_light" -}}
+  {{- $lang := "zh-CN" -}}
+  {{- $loading := "lazy" -}}
+  {{- if $g -}}
+    {{- with $g.repo -}}{{- $repo = string . -}}{{- end -}}
+    {{- with ($g.repoId | default $g.repoID) -}}{{- $repoId = string . -}}{{- end -}}
+    {{- with $g.category -}}{{- $category = string . -}}{{- end -}}
+    {{- with ($g.categoryId | default $g.categoryID) -}}{{- $categoryId = string . -}}{{- end -}}
+    {{- with $g.mapping -}}{{- $mapping = string . -}}{{- end -}}
+    {{- if isset $g "strict" -}}{{- $strict = string $g.strict -}}{{- end -}}
+    {{- if isset $g "reactionsEnabled" -}}{{- $reactions = string $g.reactionsEnabled -}}{{- end -}}
+    {{- if isset $g "emitMetadata" -}}{{- $emitMeta = string $g.emitMetadata -}}{{- end -}}
+    {{- with $g.inputPosition -}}{{- $inputPos = string . -}}{{- end -}}
+    {{- with ($g.theme | default $g.lightTheme) -}}
+      {{- $t := string . -}}
+      {{- if eq $t "light" -}}{{- $theme = "noborder_light" -}}{{- else -}}{{- $theme = $t -}}{{- end -}}
+    {{- end -}}
+    {{- with $g.lang -}}{{- $lang = string . -}}{{- end -}}
+    {{- with $g.loading -}}{{- $loading = string . -}}{{- end -}}
+  {{- end -}}
+<section class="tk-card sb-comments" aria-label="评论区">
+  <h2 class="tk-heading">留言与讨论</h2>
+  {{- if and $repo $repoId -}}
+  <div class="sb-giscus">
+    <script src="https://giscus.app/client.js"
+      data-repo="{{ $repo }}"
+      data-repo-id="{{ $repoId }}"
+      {{- if $category }} data-category="{{ $category }}"{{ end }}
+      {{- if $categoryId }} data-category-id="{{ $categoryId }}"{{ end }}
+      data-mapping="{{ $mapping }}"
+      data-strict="{{ $strict }}"
+      data-reactions-enabled="{{ $reactions }}"
+      data-emit-metadata="{{ $emitMeta }}"
+      data-input-position="{{ $inputPos }}"
+      data-theme="{{ $theme }}"
+      data-lang="{{ $lang }}"
+      data-loading="{{ $loading }}"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </div>
+  {{- else -}}
+  <div class="tk-placeholder">
+    评论区已接入 <strong>Giscus</strong>：在站点配置 <code>params.comments.giscus</code> 中填写 <code>repo</code>、<code>repoID</code>、<code>category</code>、<code>categoryID</code> 即可启用基于 GitHub Discussions 的评论。
+  </div>
+  {{- end -}}
+</section>
+{{- end -}}

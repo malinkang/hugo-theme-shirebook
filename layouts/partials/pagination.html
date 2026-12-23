@@ -1,0 +1,34 @@
+{{- $p := . -}}
+{{- if gt $p.TotalPages 1 }}
+<nav class="sb-pager" aria-label="分页导航">
+  {{- if $p.HasPrev }}
+  <a class="sb-pager-btn" href="{{ $p.Prev.URL }}">← 上一页</a>
+  {{- else }}
+  <span class="sb-pager-btn is-disabled" aria-disabled="true">← 上一页</span>
+  {{- end }}
+
+  <div class="sb-pager-pages">
+    {{- $cur := $p.PageNumber -}}
+    {{- $tot := $p.TotalPages -}}
+    {{- range $p.Pagers }}
+      {{- $n := .PageNumber -}}
+      {{- $show := or (eq $n 1) (eq $n $tot) (and (ge $n (sub $cur 1)) (le $n (add $cur 1))) -}}
+      {{- if $show }}
+        {{- if eq $n $cur }}
+        <span class="sb-pager-num is-current" aria-current="page">{{ $n }}</span>
+        {{- else }}
+        <a class="sb-pager-num" href="{{ .URL }}">{{ $n }}</a>
+        {{- end }}
+      {{- else if or (eq $n (sub $cur 2)) (eq $n (add $cur 2)) }}
+        <span class="sb-pager-gap" aria-hidden="true">…</span>
+      {{- end }}
+    {{- end }}
+  </div>
+
+  {{- if $p.HasNext }}
+  <a class="sb-pager-btn" href="{{ $p.Next.URL }}">下一页 →</a>
+  {{- else }}
+  <span class="sb-pager-btn is-disabled" aria-disabled="true">下一页 →</span>
+  {{- end }}
+</nav>
+{{- end }}

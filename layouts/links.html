@@ -1,0 +1,28 @@
+{{ define "main" }}
+<div class="sb-container sb-narrow" style="padding-top:44px;padding-bottom:56px;">
+  <article class="sb-article">
+    <header class="sb-article-head">
+      <h1 class="sb-article-title">{{ .Title }}</h1>
+      {{- with .Description }}<p class="sb-lede">{{ . }}</p>{{ end }}
+    </header>
+    {{- with .Content }}<div class="sb-prose article-content">{{ . }}</div>{{ end }}
+  </article>
+  {{- with .Params.links }}
+  <section class="sb-friends" aria-labelledby="sb-links-heading">
+    <h2 class="sb-friends-head" id="sb-links-heading">常去串门</h2>
+    <ul class="sb-friends-grid">
+      {{- range . }}
+      <li class="sb-friend">
+        <a class="sb-friend-top" href="{{ .website | default .url }}" target="_blank" rel="noopener noreferrer">
+          <img class="sb-friend-avatar" src="{{ (.image | default .avatar | default "/img/avatar.svg") | relURL }}" alt="{{ .title | default .name }}" loading="lazy">
+          <span class="sb-friend-name">{{ .title | default .name }}</span>
+        </a>
+        {{- with (.description | default .desc) }}<p class="sb-friend-desc">{{ . }}</p>{{ end }}
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+  {{ partial "comments.html" . }}
+</div>
+{{ end }}

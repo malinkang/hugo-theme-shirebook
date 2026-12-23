@@ -1,0 +1,25 @@
+{{- $title := .Get "title" | default "未命名条目" -}}
+{{- $type := .Get "type" | default "书影音" -}}
+{{- $rating := .Get "rating" | default "" -}}
+{{- $url := .Get "url" | default "#" -}}
+{{- $cover := .Get "cover" | default "" -}}
+{{- $date := .Get "date" | default "" -}}
+{{- $comment := .Inner | markdownify -}}
+<div class="db-card">
+  <a class="db-card-cover" href="{{ $url }}" target="_blank" rel="noreferrer">
+    {{- if $cover -}}
+      <img src="{{ $cover }}" alt="{{ $title }}" loading="lazy">
+    {{- else -}}
+      <span>{{ $title }}</span>
+    {{- end -}}
+  </a>
+  <div class="db-card-body">
+    <div class="db-card-meta">
+      <span class="db-card-badge">{{ $type }}</span>
+      {{- with $rating }}<span class="db-card-stars">{{ . }}</span>{{ end -}}
+      {{- with $date }}<span>{{ . }}</span>{{ end -}}
+    </div>
+    <h4 class="db-card-title"><a href="{{ $url }}" target="_blank" rel="noreferrer">{{ $title }}</a></h4>
+    {{- if $comment }}<div class="db-card-comment">{{ $comment }}</div>{{ end -}}
+  </div>
+</div>

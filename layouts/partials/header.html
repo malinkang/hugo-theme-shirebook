@@ -1,0 +1,113 @@
+{{- $cur := .RelPermalink -}}
+{{- $inIndex := or (hasPrefix $cur "/topics/") (hasPrefix $cur "/categories/") (hasPrefix $cur "/tags/") (hasPrefix $cur "/random/") -}}
+{{- $avatar := site.Params.avatar -}}
+{{- if and (not $avatar) site.Params.sidebar (site.Params.sidebar.avatar) -}}
+  {{- $avatar = site.Params.sidebar.avatar -}}
+{{- end -}}
+{{- if not $avatar -}}{{- $avatar = "/img/avatar.svg" -}}{{- end -}}
+{{- $brandZh := site.Params.brandZh | default site.Title -}}
+{{- $brandEn := site.Params.brandEn | default "" -}}
+{{- $subtitle := site.Params.subtitle -}}
+{{- if and (not $subtitle) site.Params.sidebar (site.Params.sidebar.subtitle) -}}
+  {{- $subtitle = site.Params.sidebar.subtitle -}}
+{{- end -}}
+{{- if not $subtitle -}}{{- $subtitle = site.Params.description | default "" -}}{{- end -}}
+
+{{- $archivesPage := or (site.GetPage "/archives") (site.GetPage "/pages/archives") -}}
+{{- $archivesURL := "/archives/" | relURL -}}
+{{- with $archivesPage }}{{- $archivesURL = .RelPermalink -}}{{- end -}}
+{{- $topicsPage := site.GetPage "/topics" -}}
+{{- $randomPage := site.GetPage "/random" -}}
+{{- $recipePages := where site.RegularPages "Section" "recipe" -}}
+{{- $friendsPage := or (site.GetPage "/friends") (site.GetPage "/pages/links") (site.GetPage "/links") -}}
+{{- $aboutPage := site.GetPage "/about" -}}
+{{- $subscribePage := site.GetPage "/subscribe" -}}
+{{- $searchPage := site.GetPage "/search" -}}
+
+<header class="sb-header">
+  <div class="sb-container sb-header-inner">
+    <a class="sb-brand" href="{{ "/" | relURL }}">
+      <img class="sb-avatar" src="{{ $avatar | relURL }}" width="48" height="48" alt="{{ $brandZh }}">
+      <span class="sb-brand-text">
+        <span class="sb-brand-name">
+          <span class="sb-brand-zh">{{ $brandZh }}</span>
+          {{- with $brandEn }} <span class="sb-brand-en">{{ . }}</span>{{ end -}}
+        </span>
+        {{- with $subtitle }}<span class="sb-brand-sub">{{ . }}</span>{{ end -}}
+      </span>
+    </a>
+
+    <button class="sb-menu-btn" type="button" aria-expanded="false" aria-controls="sb-nav" aria-label="菜单">
+      <svg class="sb-menu-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="sb-menu-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+
+    <nav class="sb-nav" id="sb-nav" aria-label="主导航">
+      <a href="{{ $archivesURL }}"{{ if eq $cur $archivesURL }} aria-current="page"{{ end }}>
+        <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "archive" }}</span>
+        <span class="sb-nav-label">博文</span>
+      </a>
+
+      <div class="sb-nav-group{{ if $inIndex }} is-current{{ end }}">
+        <button class="sb-nav-trigger" type="button" aria-expanded="false" aria-controls="sb-subnav-index">
+          <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "index" }}</span>
+          <span class="sb-nav-label">索引</span>
+          {{ partial "icons.html" "caret" }}
+        </button>
+        <div class="sb-subnav" id="sb-subnav-index">
+          {{- if $topicsPage }}
+          <a href="{{ $topicsPage.RelPermalink }}"{{ if eq $cur $topicsPage.RelPermalink }} aria-current="page"{{ end }}>
+            <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "topic" }}</span>
+            <span class="sb-nav-label">话题</span>
+          </a>
+          {{- end }}
+          <a href="{{ "/categories/" | relURL }}"{{ if hasPrefix $cur "/categories/" }} aria-current="page"{{ end }}>
+            <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "category" }}</span>
+            <span class="sb-nav-label">分类</span>
+          </a>
+          <a href="{{ "/tags/" | relURL }}"{{ if hasPrefix $cur "/tags/" }} aria-current="page"{{ end }}>
+            <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "tag" }}</span>
+            <span class="sb-nav-label">标签</span>
+          </a>
+          {{- if $randomPage }}
+          <a href="{{ $randomPage.RelPermalink }}"{{ if eq $cur $randomPage.RelPermalink }} aria-current="page"{{ end }}>
+            <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "dice" }}</span>
+            <span class="sb-nav-label">随机一篇</span>
+          </a>
+          {{- end }}
+        </div>
+      </div>
+
+      {{- if gt (len $recipePages) 0 }}
+      <a href="{{ "/recipe/" | relURL }}"{{ if hasPrefix $cur "/recipe/" }} aria-current="page"{{ end }}>
+        <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "recipe" }}</span>
+        <span class="sb-nav-label">食谱</span>
+      </a>
+      {{- end }}
+      {{- if $friendsPage }}
+      <a href="{{ $friendsPage.RelPermalink }}"{{ if eq $cur $friendsPage.RelPermalink }} aria-current="page"{{ end }}>
+        <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "friends" }}</span>
+        <span class="sb-nav-label">友链</span>
+      </a>
+      {{- end }}
+      {{- if $aboutPage }}
+      <a href="{{ $aboutPage.RelPermalink }}"{{ if eq $cur $aboutPage.RelPermalink }} aria-current="page"{{ end }}>
+        <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "about" }}</span>
+        <span class="sb-nav-label">关于</span>
+      </a>
+      {{- end }}
+      {{- if $subscribePage }}
+      <a href="{{ $subscribePage.RelPermalink }}"{{ if eq $cur $subscribePage.RelPermalink }} aria-current="page"{{ end }}>
+        <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "subscribe" }}</span>
+        <span class="sb-nav-label">订阅</span>
+      </a>
+      {{- end }}
+      {{- if $searchPage }}
+      <a class="sb-nav-search" href="{{ $searchPage.RelPermalink }}"{{ if eq $cur $searchPage.RelPermalink }} aria-current="page"{{ end }} aria-label="搜索">
+        <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "search" }}</span>
+        <span class="sb-nav-label">搜索</span>
+      </a>
+      {{- end }}
+    </nav>
+  </div>
+</header>

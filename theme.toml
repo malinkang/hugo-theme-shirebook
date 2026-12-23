@@ -1,0 +1,4 @@
+name = "Shirebook"
+license = "MIT"
+description = "A skeuomorphic stationery and electronic-journal Hugo theme inspired by paper, postmarks, solar terms, and four seasons."
+min_version = "0.128.0"

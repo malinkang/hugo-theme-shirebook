@@ -1,0 +1,4 @@
+<details>
+  <summary>{{ .Get "title" | default "展开详情" }}</summary>
+  <div>{{ .Inner | markdownify }}</div>
+</details>

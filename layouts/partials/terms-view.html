@@ -1,0 +1,113 @@
+{{- $plural := .Data.Plural -}}
+{{- $singular := .Data.Singular -}}
+{{- $isCat := eq $plural "categories" -}}
+{{- $heading := cond $isCat "分类" (cond (eq $plural "tags") "标签" .Title) -}}
+{{- $taxo := index site.Taxonomies $plural -}}
+{{- $terms := $taxo.ByCount -}}
+{{- $activeSlug := "" -}}
+{{- if eq .Kind "term" -}}
+  {{- $activeSlug = lower (.Data.Term | default "") -}}
+{{- end -}}
+{{- $activeIdx := 0 -}}
+{{- if $activeSlug -}}
+  {{- range $idx, $wt := $terms -}}
+    {{- if eq (lower $wt.Name) $activeSlug -}}
+      {{- $activeIdx = $idx -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="sb-container sb-narrow">
+  <header class="sb-terms-head">
+    <h1 class="sb-terms-title">{{ $heading }}</h1>
+  </header>
+
+  {{- if gt (len $terms) 0 }}
+  <nav class="sb-terms-tabs" aria-label="{{ $heading }}">
+    {{- range $idx, $wt := $terms }}
+    {{- $label := $wt.Page.LinkTitle -}}
+    {{- if $isCat -}}
+      {{- $m := partial "cat-meta.html" $wt.Name -}}
+      {{- $label = $m.name -}}
+    {{- end -}}
+    <a class="sb-terms-tab" href="{{ $wt.Page.RelPermalink }}" data-target="term-{{ $idx }}"{{ if eq $idx $activeIdx }} aria-current="page"{{ end }}>{{ $label }}<b>{{ $wt.Count }}</b></a>
+    {{- end }}
+  </nav>
+
+  {{- range $idx, $wt := $terms }}
+  {{- $label := $wt.Page.LinkTitle -}}
+  {{- $desc := $wt.Page.Description | default "" -}}
+  {{- if $isCat -}}
+    {{- $m := partial "cat-meta.html" $wt.Name -}}
+    {{- $label = $m.name -}}
+    {{- if not $desc -}}{{- $desc = $m.desc -}}{{- end -}}
+  {{- end -}}
+  {{- $panelTitle := printf "%s：%s · %s" (cond $isCat "Category" (cond (eq $plural "tags") "Tag" $singular)) $label site.Title -}}
+  <section class="sb-terms-panel" id="term-{{ $idx }}" data-url="{{ $wt.Page.RelPermalink }}" data-title="{{ $panelTitle }}" aria-label="{{ $label }}"{{ if ne $idx $activeIdx }} hidden{{ end }}>
+    <div class="sb-terms-panel-head">
+      <h2>{{ $label }}</h2>
+      <span>{{ $wt.Count }} 篇</span>
+    </div>
+    {{- with $desc }}<p class="sb-terms-desc">{{ . }}</p>{{ end }}
+    {{- range ($wt.Pages.ByDate.Reverse).GroupByDate "2006" }}
+    <section class="sb-year">
+      <h2 class="sb-year-title">{{ .Key }}<span>{{ len .Pages }}</span></h2>
+      <ul class="sb-postlist">
+        {{- range .Pages }}
+        <li>
+          <a href="{{ .RelPermalink }}">
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+            <span class="sb-postlist-text">
+              <span class="sb-postlist-title">{{- with .Params.solarTerm }}<span class="sb-postlist-term">{{ . }}</span>{{ end -}}{{ .Title }}</span>
+              {{- with .Description }}<span class="sb-postlist-desc">{{ . }}</span>{{ end }}
+            </span>
+          </a>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+  </section>
+  {{- end }}
+  {{- else }}
+  <p class="sb-terms-desc">暂无内容。</p>
+  {{- end }}
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.sb-terms-tab');
+  var panels = document.querySelectorAll('.sb-terms-panel');
+  var initialTitle = document.title;
+  function activate(id) {
+    var target = document.getElementById(id);
+    if (!target) return false;
+    panels.forEach(function (p) { p.hidden = p !== target; });
+    tabs.forEach(function (t) {
+      if (t.dataset.target === id) t.setAttribute('aria-current', 'page');
+      else t.removeAttribute('aria-current');
+    });
+    if (target.dataset.title) document.title = target.dataset.title;
+    return true;
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+      if (tab.getAttribute('aria-current') === 'page') { ev.preventDefault(); return; }
+      if (activate(tab.dataset.target)) {
+        ev.preventDefault();
+        history.pushState({ term: tab.dataset.target }, '', tab.getAttribute('href'));
+      }
+    });
+  });
+  window.addEventListener('popstate', function () {
+    var path = decodeURI(location.pathname);
+    var hit = null;
+    panels.forEach(function (p) {
+      if (decodeURI(p.dataset.url) === path) hit = p;
+    });
+    if (hit) activate(hit.id);
+    else if (panels.length) { activate(panels[0].id); document.title = initialTitle; }
+  });
+})();
+</script>

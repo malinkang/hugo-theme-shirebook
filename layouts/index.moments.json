@@ -1,0 +1,6 @@
+{{- $moments := partial "collect-moments.html" . -}}
+{{- $out := slice -}}
+{{- range $moments -}}
+  {{- $out = $out | append (dict "p" .p "t" .t "u" .u) -}}
+{{- end -}}
+{{- $out | jsonify -}}

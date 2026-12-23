@@ -1,0 +1,102 @@
+{{ define "main" }}
+{{- $hasToc := and .TableOfContents (gt (len .TableOfContents) 45) -}}
+{{- $catKey := "" -}}
+{{- with .Params.categories }}{{- $catKey = index . 0 -}}{{- end -}}
+{{- $catMeta := dict -}}
+{{- if $catKey }}{{- $catMeta = partial "cat-meta.html" $catKey -}}{{- end -}}
+{{- $catName := $catKey -}}
+{{- $catColor := "#8E8B98" -}}
+{{- if $catMeta }}
+  {{- $catName = $catMeta.name -}}
+  {{- $catColor = $catMeta.color -}}
+{{- end -}}
+{{- $cover := partial "cover-url.html" . -}}
+{{- $wc := cond (ge .WordCount 1000) (printf "%.1fK 字" (div (float .WordCount) 1000.0)) (printf "%d 字" .WordCount) -}}
+<div class="sb-container sb-post{{ if $hasToc }} has-toc{{ end }}">
+  <div>
+    <article class="sb-article">
+      <header class="sb-article-head">
+        <div class="sb-titleblock{{ with .Params.solarTerm }} has-seal{{ end }}">
+          {{- with .Params.solarTerm }}
+          <span class="sb-seal is-stamp" role="img" aria-label="{{ . }}">{{ partial "seal.html" . }}</span>
+          {{- end }}
+          <h1 class="sb-article-title">{{ .Title }}</h1>
+        </div>
+        <div class="sb-subline">
+          {{- with .Description }}<p class="sb-lede">{{ . }}</p>{{ end }}
+          <p class="sb-postmeta">
+            {{- if $catKey }}
+            <a class="sb-cat" href="{{ printf "/categories/%s/" ($catKey | urlize) | relURL }}"><i style="background:{{ $catColor }}"></i>{{ $catName }}</a>
+            <span aria-hidden="true">·</span>
+            {{- end }}
+            <span>{{ .Date.Format "2006.01.02" }} · {{ $wc }}</span>
+          </p>
+        </div>
+      </header>
+
+      {{- if $hasToc }}
+      <details class="sb-toc-inline">
+        <summary>目录</summary>
+        <nav class="sb-toc" aria-label="本文目录">{{ partial "toc-body.html" . }}</nav>
+      </details>
+      {{- end }}
+
+      {{- with $cover }}
+      <figure class="sb-cover"><img src="{{ . }}" alt="{{ $.Title }}" loading="eager"></figure>
+      {{- end }}
+
+      <div class="sb-prose article-content">
+        {{ .Content }}
+      </div>
+
+      <footer class="sb-post-footer">
+        {{- with .Params.tags }}
+        <div class="sb-tags">
+          {{- range . }}
+          <a href="{{ printf "/tags/%s/" (. | urlize) | relURL }}"># {{ . }}</a>
+          {{- end }}
+        </div>
+        {{- end }}
+        <div class="sb-license">本文采用个人原创发布{{ with site.Params.copyright }} · {{ . }}{{ end }}。如需引用，请注明文章链接。</div>
+        {{ partial "open-heart.html" . }}
+
+        {{- if or .PrevInSection .NextInSection }}
+        <nav class="sb-post-nav" aria-label="相邻文章">
+          {{- with .PrevInSection }}
+          <a href="{{ .RelPermalink }}"><small>← 上一篇</small>{{ .Title }}</a>
+          {{- else }}<span></span>{{- end }}
+          {{- with .NextInSection }}
+          <a class="is-next" href="{{ .RelPermalink }}"><small>下一篇 →</small>{{ .Title }}</a>
+          {{- end }}
+        </nav>
+        {{- end }}
+      </footer>
+    </article>
+
+    {{ partial "comments.html" . }}
+  </div>
+
+  {{- if $hasToc }}
+  <aside class="sb-toc-rail" aria-label="本文目录">
+    <nav class="sb-toc" aria-label="本文目录">
+      <p class="sb-toc-title">目录</p>
+      {{ partial "toc-body.html" . }}
+    </nav>
+  </aside>
+  <div class="sb-toc-float">
+    <div class="sb-toc-sheet" id="sb-toc-sheet" hidden>
+      <p class="sb-toc-title">目录</p>
+      <nav class="sb-toc" aria-label="本文目录">{{ partial "toc-body.html" . }}</nav>
+    </div>
+    <button type="button" class="sb-toc-fab" aria-label="目录" aria-controls="sb-toc-sheet" aria-expanded="false">
+      <svg class="sb-i-list" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>
+      <svg class="sb-i-close" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  {{- end }}
+</div>
+
+{{- if $hasToc }}
+{{ partial "toc-script.html" . }}
+{{- end }}
+{{ end }}

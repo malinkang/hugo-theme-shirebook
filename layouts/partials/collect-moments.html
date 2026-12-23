@@ -1,0 +1,35 @@
+{{- $recapTag := site.Params.recapTag | default "日常小结" -}}
+{{- $sections := site.Params.mainSections | default (slice "post" "posts") -}}
+{{- $posts := where site.RegularPages "Section" "in" $sections -}}
+{{- $moments := slice -}}
+{{- range $posts.ByDate.Reverse -}}
+  {{- $isRecap := or .Params.isRecap (in (.Params.tags | default slice) $recapTag) -}}
+  {{- if $isRecap -}}
+    {{- $page := . -}}
+    {{- $st := .Params.solarTerm | default "" -}}
+    {{- $displayTitle := .Title -}}
+    {{- if $st -}}
+      {{- $displayTitle = printf "%s | %s" $st .Title -}}
+    {{- end -}}
+    {{- $ry := int (.Params.recapYear | default (.Date.Format "2006")) -}}
+    {{- $rm := int (.Params.recapMonth | default (.Date.Format "1")) -}}
+    {{- $ym := printf "%04d.%02d" $ry $rm -}}
+    {{- $matches := findRESubmatch `(?m)^[-*]\s+\*\*([^\*\n]{2,140})\*\*([^\n]*)` .RawContent -}}
+    {{- range $matches -}}
+      {{- $bold := trim (index . 1) " \t" -}}
+      {{- $rest := index . 2 -}}
+      {{- $full := printf "%s%s" $bold $rest -}}
+      {{- $url := printf "%s#:~:text=%s" $page.RelPermalink (urlquery $bold) -}}
+      {{- $moments = $moments | append (dict
+        "p" $displayTitle
+        "t" $bold
+        "full" $full
+        "u" $url
+        "st" $st
+        "date" $ym
+        "year" (printf "%04d" $ry)
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $moments -}}

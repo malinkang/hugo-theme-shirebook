@@ -1,0 +1,45 @@
+{{- $rssUrl := "index.xml" | absURL -}}
+<div class="sb-sub-options">
+  <div class="sb-sub-opt is-email" id="sb-sub-email">
+    <span class="sb-env-postmark" aria-hidden="true"></span>
+    <span class="sb-env-stamp" aria-hidden="true">{{ partial "icons.html" "subscribe" }}</span>
+    <button type="button" class="sb-sub-head" aria-expanded="false" aria-controls="sb-sub-form">
+      <span class="sb-sub-name">💌 邮件订阅</span>
+      <span class="sb-sub-text">有新文章时，寄一封信到你的邮箱。</span>
+    </button>
+    <div class="sb-sub-reveal" id="sb-sub-form">
+      <div>
+        <div class="sb-sub-inner">
+          {{- if and site.Params.mailerLiteAccount site.Params.mailerLiteForm -}}
+          <div class="ml-embedded" data-form="{{ site.Params.mailerLiteForm }}"></div>
+          {{- else -}}
+          <form class="sb-demo-form" onsubmit="event.preventDefault();this.querySelector('button').textContent='已记录（演示模式）';">
+            <input type="email" required placeholder="输入你的邮箱地址..." aria-label="邮箱地址">
+            <button type="submit" class="sb-btn sb-btn-primary">订阅更新</button>
+          </form>
+          <p class="sb-demo-hint">在 <code>hugo.toml</code> 填入 <code>mailerLiteAccount</code> 和 <code>mailerLiteForm</code> 即可切换为真实 MailerLite 订阅。</p>
+          {{- end -}}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-sub-opt is-rss" id="sb-sub-rss">
+    <span class="sb-env-postmark" aria-hidden="true"></span>
+    <span class="sb-env-stamp" aria-hidden="true">{{ partial "icons.html" "rss" }}</span>
+    <button type="button" class="sb-sub-head" aria-expanded="false" aria-controls="sb-sub-feed">
+      <span class="sb-sub-name">RSS 全文订阅</span>
+      <span class="sb-sub-text">点击展开并复制到任意 RSS 阅读器（支持全文与首图）。</span>
+    </button>
+    <div class="sb-sub-reveal" id="sb-sub-feed">
+      <div>
+        <div class="sb-sub-inner">
+          <div class="sb-sub-feed">
+            <a class="sb-sub-url" href="{{ $rssUrl }}">{{ $rssUrl }}</a>
+            <button type="button" class="sb-sub-copy" data-copy="{{ $rssUrl }}">复制链接</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

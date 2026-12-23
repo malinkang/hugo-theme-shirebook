@@ -1,0 +1,34 @@
+{{ define "main" }}
+{{- $recipes := .RegularPages.ByDate.Reverse -}}
+{{- $groups := site.Taxonomies.recipe_tags -}}
+<div class="sb-container sb-recipe-index">
+  <header class="sb-archive-head">
+    <h1 class="sb-article-title">{{ .Title | default "食谱" }}</h1>
+    <p class="sb-lede">{{ .Description | default "记录做过且反复回购的拿手菜谱，点开食材表可直接勾选备料。" }}</p>
+    <p class="sb-archive-stats">共 <b>{{ len $recipes }}</b> 道 · <b>{{ len $groups }}</b> 类</p>
+  </header>
+
+  <div class="sb-menu">
+    <div class="sb-menu-cols">
+      {{- range $groups.ByCount }}
+      <section class="sb-recipe-group" id="{{ .Name | urlize }}">
+        <h2 class="sb-recipe-group-title">
+          <span class="sb-recipe-group-name">{{ .Page.LinkTitle }}</span>
+          <small>{{ .Count }} 道</small>
+        </h2>
+        <ul class="sb-recipe-list">
+          {{- range .Pages.ByDate.Reverse }}
+          <li>
+            <a class="sb-recipe" href="{{ .RelPermalink }}">
+              <span class="sb-recipe-name">{{ .Title }}</span>
+              <time datetime="{{ .Date.Format "2006-01" }}">{{ .Date.Format "2006.01" }}</time>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+      </section>
+      {{- end }}
+    </div>
+  </div>
+</div>
+{{ end }}

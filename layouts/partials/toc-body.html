@@ -1,0 +1,3 @@
+{{- $raw := .TableOfContents | string -}}
+{{- $inner := $raw | replaceRE `(?s)^<nav[^>]*>` "" | replaceRE `(?s)</nav>\s*$` "" -}}
+{{ $inner | safeHTML }}

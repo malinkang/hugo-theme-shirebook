@@ -1,0 +1,340 @@
+{{ define "main" }}
+{{- $recapTag := site.Params.recapTag | default "日常小结" -}}
+{{- $sections := site.Params.mainSections | default (slice "post" "posts") -}}
+{{- $allPosts := (where site.RegularPages "Section" "in" $sections).ByDate.Reverse -}}
+{{- $recaps := slice -}}
+{{- $regularPosts := slice -}}
+{{- range $allPosts -}}
+  {{- if or .Params.isRecap (in (.Params.tags | default slice) $recapTag) -}}
+    {{- $recaps = $recaps | append . -}}
+  {{- else -}}
+    {{- $regularPosts = $regularPosts | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $hasRecaps := gt (len $recaps) 0 -}}
+{{- $deckSource := cond $hasRecaps (first 12 $recaps) (first 6 $allPosts) -}}
+{{- $listSource := cond $hasRecaps $regularPosts $allPosts -}}
+{{- $paginator := .Paginate $listSource -}}
+{{- $yearInts := slice -}}
+{{- range $recaps -}}
+  {{- $yi := int (.Params.recapYear | default (.Date.Format "2006")) -}}
+  {{- if not (in $yearInts $yi) -}}{{- $yearInts = $yearInts | append $yi -}}{{- end -}}
+{{- end -}}
+{{- $years := sort $yearInts "value" "desc" -}}
+{{- $topics := partial "collect-topics.html" . -}}
+{{- $brandStamp := upper (site.Params.brandEn | default site.Title) -}}
+{{- $archivesPage := or (site.GetPage "/archives") (site.GetPage "/pages/archives") -}}
+{{- $archivesURL := "/archives/" | relURL -}}
+{{- with $archivesPage }}{{- $archivesURL = .RelPermalink -}}{{- end -}}
+
+<div class="sb-container">
+  {{/* 1. Postage Stamp Hero Deck (Page 1 only) */}}
+  {{- if and (eq $paginator.PageNumber 1) (gt (len $deckSource) 0) }}
+  <div class="sb-deck" data-n="{{ len $deckSource }}" aria-label="{{ cond $hasRecaps "近期每月小结" "近期精选" }}">
+    {{- range $idx, $p := $deckSource }}
+    {{- $sea := partial "season.html" $p -}}
+    {{- $catKey := "" -}}
+    {{- with $p.Params.categories }}{{- $catKey = index . 0 -}}{{- end -}}
+    {{- $catName := "生活日常" -}}
+    {{- if $catKey -}}
+      {{- $cm := partial "cat-meta.html" $catKey -}}
+      {{- $catName = $cm.name -}}
+    {{- end -}}
+    {{- $wc := cond (ge $p.WordCount 1000) (printf "%.1fK 字" (div (float $p.WordCount) 1000.0)) (printf "%d 字" $p.WordCount) -}}
+    {{- $cover := partial "cover-url.html" $p -}}
+    {{- if not $cover -}}
+      {{- $cover = printf "/img/cover-%s.svg" (strings.TrimPrefix "is-" $sea) | relURL -}}
+    {{- end -}}
+    <section class="sb-latest {{ $sea }}{{ if eq $idx 0 }} is-active{{ end }}" data-i="{{ $idx }}">
+      <div class="sb-latest-text">
+        <div class="sb-kicker"><span>{{ if eq $idx 0 }}最新 · {{ end }}{{ cond $hasRecaps "每月小结" "近期文章" }}</span></div>
+        <div class="sb-titleblock{{ with $p.Params.solarTerm }} has-seal{{ end }}">
+          {{- with $p.Params.solarTerm }}
+          <a class="sb-seal is-stamp" href="{{ $p.RelPermalink }}" aria-label="{{ . }} · {{ $p.Title }}">{{ partial "seal.html" . }}</a>
+          {{- end }}
+          {{ if eq $idx 0 }}<h1 class="sb-latest-title">{{ else }}<h2 class="sb-latest-title">{{ end }}<a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>{{ if eq $idx 0 }}</h1>{{ else }}</h2>{{ end }}
+        </div>
+        {{- with $p.Description }}<p class="sb-lede">{{ . }}</p>{{ end }}
+        <p class="sb-meta">{{ $p.Date.Format "2006.01.02" }} · {{ $catName }} · {{ $wc }}</p>
+      </div>
+      <div class="sb-latest-media">
+        <a class="sb-latest-cover" href="{{ $p.RelPermalink }}" tabindex="-1" aria-hidden="true">
+          <img src="{{ $cover }}" loading="{{ if eq $idx 0 }}eager{{ else }}lazy{{ end }}" alt="{{ $p.Title }}">
+        </a>
+        <span class="sb-cover-postmark" aria-hidden="true"><i>
+          <svg viewBox="0 0 100 100">
+            <defs>
+              <path id="sb-pm-top-{{ $idx }}" d="M12 50a38 38 0 0176 0"/>
+              <path id="sb-pm-bot-{{ $idx }}" d="M5.5 50a44.5 44.5 0 0089 0"/>
+            </defs>
+            <circle cx="50" cy="50" r="35"/>
+            <text><textPath href="#sb-pm-top-{{ $idx }}" startOffset="50%" text-anchor="middle">{{ $brandStamp }}</textPath></text>
+            <text class="is-year"><textPath href="#sb-pm-bot-{{ $idx }}" startOffset="50%" text-anchor="middle">{{ $p.Date.Format "2006" }}</textPath></text>
+          </svg>
+          <b>{{ $p.Date.Format "01·02" }}</b>
+        </i></span>
+        {{- if gt (len $deckSource) 1 }}
+        <nav class="sb-lead-nav" aria-label="翻看往期">
+          {{- if lt (add $idx 1) (len $deckSource) }}<button type="button" class="sb-more is-older" data-go="older">{{ cond $hasRecaps "← 上个月" "← 上一篇" }}</button>{{ end }}
+          {{- if gt $idx 0 }}<button type="button" class="sb-more is-newer" data-go="newer">{{ cond $hasRecaps "下个月 →" "下一篇 →" }}</button>{{ end }}
+        </nav>
+        {{- end }}
+      </div>
+    </section>
+    {{- end }}
+  </div>
+  {{- end }}
+
+  {{/* 2. Solar-Term Almanac Grid (节气簿, Page 1 only) */}}
+  {{- if and (eq $paginator.PageNumber 1) $hasRecaps }}
+  {{- $newestYear := int ((index $recaps 0).Params.recapYear | default ((index $recaps 0).Date.Format "2006")) -}}
+  <section class="sb-almanac" aria-labelledby="sb-almanac-title">
+    <div class="sb-section-head">
+      <h2 class="sb-h2" id="sb-almanac-title">节气簿</h2>
+      <div class="sb-tabs" role="tablist" aria-label="选择时间">
+        <button type="button" role="tab" id="sb-tab-recent" aria-controls="sb-panel-recent" aria-selected="true">近 12 个月</button>
+        {{- range $years }}
+        <button type="button" role="tab" id="sb-tab-{{ . }}" aria-controls="sb-panel-{{ . }}" aria-selected="false">{{ . }}</button>
+        {{- end }}
+      </div>
+    </div>
+
+    {{/* Recent 12 recaps panel */}}
+    <div class="sb-almanac-grid" role="tabpanel" id="sb-panel-recent" aria-labelledby="sb-tab-recent">
+      {{- range $idx, $p := first 12 $recaps }}
+      {{- $sea := partial "season.html" $p -}}
+      {{- $yNum := int ($p.Params.recapYear | default ($p.Date.Format "2006")) -}}
+      {{- $mNum := int ($p.Params.recapMonth | default ($p.Date.Format "1")) -}}
+      {{- $extras := slice -}}
+      {{- range $rp := $regularPosts -}}
+        {{- if and (eq (int ($rp.Date.Format "2006")) $yNum) (eq (int ($rp.Date.Format "1")) $mNum) -}}
+          {{- $extras = $extras | append $rp -}}
+        {{- end -}}
+      {{- end -}}
+      <div class="sb-cell has-recap {{ $sea }}{{ if eq $idx 0 }} is-newest{{ end }}">
+        <div class="sb-cell-head">
+          <span class="sb-cell-month">{{ if ne $yNum $newestYear }}<i>{{ $yNum }}</i>{{ end }}<b>{{ $mNum }}</b> 月<span class="sb-cell-kind" aria-hidden="true">结</span></span>
+          {{- if eq $idx 0 }}<span class="sb-cell-new">最新</span>{{ end }}
+        </div>
+        <a class="sb-cell-term sb-cell-link" href="{{ $p.RelPermalink }}">{{ $p.Params.solarTerm | default ($p.Date.Format "01.02") }}</a>
+        <span class="sb-cell-line">{{ $p.Description | default $p.Title }}</span>
+        {{- if gt (len $extras) 0 }}
+        <ul class="sb-cell-extras">
+          {{- range first 2 $extras }}
+          <li><a class="sb-cell-extra" href="{{ .RelPermalink }}"><span>{{ .Title }}</span></a></li>
+          {{- end }}
+        </ul>
+        {{- end }}
+      </div>
+      {{- end }}
+    </div>
+
+    {{/* Per-year 12-month panels */}}
+    {{- range $y := $years }}
+    <div class="sb-almanac-grid" role="tabpanel" id="sb-panel-{{ $y }}" aria-labelledby="sb-tab-{{ $y }}" hidden>
+      {{- range $m := seq 1 12 }}
+        {{- $found := false -}}
+        {{- $match := dict -}}
+        {{- range $p := $recaps -}}
+          {{- $py := int ($p.Params.recapYear | default ($p.Date.Format "2006")) -}}
+          {{- $pm := int ($p.Params.recapMonth | default ($p.Date.Format "1")) -}}
+          {{- if and (eq $py $y) (eq $pm $m) (not $found) -}}
+            {{- $found = true -}}
+            {{- $match = $p -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $extras := slice -}}
+        {{- range $rp := $regularPosts -}}
+          {{- if and (eq (int ($rp.Date.Format "2006")) $y) (eq (int ($rp.Date.Format "1")) $m) -}}
+            {{- $extras = $extras | append $rp -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if $found -}}
+          {{- $sea := partial "season.html" $match -}}
+          <div class="sb-cell has-recap {{ $sea }}">
+            <div class="sb-cell-head">
+              <span class="sb-cell-month"><b>{{ $m }}</b> 月<span class="sb-cell-kind" aria-hidden="true">结</span></span>
+            </div>
+            <a class="sb-cell-term sb-cell-link" href="{{ $match.RelPermalink }}">{{ $match.Params.solarTerm | default ($match.Date.Format "01.02") }}</a>
+            <span class="sb-cell-line">{{ $match.Description | default $match.Title }}</span>
+            {{- if gt (len $extras) 0 }}
+            <ul class="sb-cell-extras">
+              {{- range first 2 $extras }}
+              <li><a class="sb-cell-extra" href="{{ .RelPermalink }}"><span>{{ .Title }}</span></a></li>
+              {{- end }}
+            </ul>
+            {{- end }}
+          </div>
+        {{- else -}}
+          {{- $sea := partial "season.html" (dict "month" $m) -}}
+          <div class="sb-cell is-empty {{ $sea }}">
+            <div class="sb-cell-head"><span class="sb-cell-month"><b>{{ $m }}</b> 月</span></div>
+            <span class="sb-cell-line">留白待记</span>
+            {{- if gt (len $extras) 0 }}
+            <ul class="sb-cell-extras">
+              {{- range first 2 $extras }}
+              <li><a class="sb-cell-extra" href="{{ .RelPermalink }}"><span>{{ .Title }}</span></a></li>
+              {{- end }}
+            </ul>
+            {{- end }}
+          </div>
+        {{- end -}}
+      {{- end }}
+    </div>
+    {{- end }}
+  </section>
+  {{- end }}
+
+  {{/* 3. Two-Column Body */}}
+  <div class="sb-columns">
+    <div class="sb-col-main">
+      <section aria-labelledby="sb-blog">
+        <h2 class="sb-h2" id="sb-blog"><a class="sb-h2-link" href="{{ $archivesURL }}{{ if $hasRecaps }}?recaps=0{{ end }}">近期博文{{ if gt $paginator.PageNumber 1 }} · 第 {{ $paginator.PageNumber }} 页{{ end }}</a></h2>
+        <ul class="sb-postlist is-postmark">
+          {{- range $paginator.Pages }}
+          {{- $sea := partial "season.html" . -}}
+          <li class="{{ $sea }}">
+            <a href="{{ .RelPermalink }}">
+              <span class="sb-postmark" aria-hidden="true"><small>{{ .Date.Format "2006" }}</small><b>{{ .Date.Format "01·02" }}</b></span>
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+              <span class="sb-postlist-text">
+                <span class="sb-postlist-title">{{ .Title }}</span>
+                {{- with .Description }}<span class="sb-postlist-desc">{{ . }}</span>{{ end }}
+              </span>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+        {{ partial "pagination.html" $paginator }}
+        <a class="sb-more" href="{{ $archivesURL }}">全部博文 →</a>
+      </section>
+
+      <section class="sb-subscribe" aria-labelledby="sb-sub-title">
+        <h2 class="sb-h2" id="sb-sub-title">订阅博客</h2>
+        {{ partial "subscribe-cards.html" . }}
+      </section>
+    </div>
+
+    <aside class="sb-col-side">
+      {{/* Random Life Moment Card */}}
+      {{- if $hasRecaps }}
+      <section class="sb-widget sb-moment" data-json="{{ "/moments.json" | relURL }}" aria-labelledby="sb-moment-title">
+        <h3 class="sb-widget-title" id="sb-moment-title">随机一件小事</h3>
+        <a class="sb-moment-card" href="{{ "/random/" | relURL }}">
+          <span class="sb-moment-text" aria-live="polite">正在翻找手账片段…</span>
+          <span class="sb-moment-from">出自 <span class="sb-moment-post"></span></span>
+        </a>
+        <div class="sb-moment-actions">
+          <button type="button" class="sb-btn sb-moment-roll">{{ partial "icons.html" "dice" }} 再摇一次</button>
+          <a href="{{ "/random/" | relURL }}" style="font-size:12.5px;color:var(--sb-muted);">直达随机页 ↗</a>
+        </div>
+      </section>
+      {{- end }}
+
+      {{/* Book Contents Navigation: Topics / Categories / Tags */}}
+      <nav class="sb-contents is-winter" aria-label="按话题、分类和标签浏览">
+        {{- if gt (len $topics) 0 }}
+        <section aria-labelledby="sb-topics-title">
+          <h3 class="sb-contents-h" id="sb-topics-title">按话题翻</h3>
+          <div class="sb-contents-grid">
+            {{- range $topics }}
+            <a class="sb-lead" href="{{ printf "/topics/#%s" (.name | urlquery) | relURL }}"><b>{{ .name }}</b><span>{{ .count }}</span></a>
+            {{- end }}
+          </div>
+        </section>
+        {{- end }}
+
+        {{- if gt (len site.Taxonomies.categories) 0 }}
+        <section aria-labelledby="sb-cats-title">
+          <h3 class="sb-contents-h" id="sb-cats-title">分类</h3>
+          <div class="sb-contents-grid">
+            {{- range site.Taxonomies.categories.ByCount }}
+            {{- $meta := partial "cat-meta.html" .Name -}}
+            <a class="sb-lead" href="{{ .Page.RelPermalink }}">
+              <b><i style="background:{{ $meta.color }}"></i>{{ $meta.name }}</b>
+              <span>{{ .Count }}</span>
+            </a>
+            {{- end }}
+          </div>
+        </section>
+        {{- end }}
+
+        {{- if gt (len site.Taxonomies.tags) 0 }}
+        <section aria-labelledby="sb-tags-title">
+          <h3 class="sb-contents-h" id="sb-tags-title">标签</h3>
+          <div class="sb-contents-tags">
+            {{- range first 36 site.Taxonomies.tags.ByCount }}
+            {{- $cls := "" -}}
+            {{- if ge .Count 5 -}}{{- $cls = "is-lg" -}}{{- else if le .Count 2 -}}{{- $cls = "is-sm" -}}{{- end -}}
+            <a{{ with $cls }} class="{{ . }}"{{ end }} href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}<sup>{{ .Count }}</sup></a>
+            {{- end }}
+          </div>
+        </section>
+        {{- end }}
+      </nav>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Deck pager
+  var deck = document.querySelector('.sb-deck');
+  if (deck) {
+    var slides = Array.prototype.slice.call(deck.querySelectorAll('.sb-latest'));
+    var cur = 0;
+    function show(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      slides[cur].classList.remove('is-active');
+      cur = idx;
+      slides[cur].classList.add('is-active');
+    }
+    deck.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-go]');
+      if (!btn) return;
+      show(btn.dataset.go === 'older' ? cur + 1 : cur - 1);
+    });
+  }
+
+  // Almanac tabs
+  var almanac = document.querySelector('.sb-almanac');
+  if (almanac) {
+    var tabs = almanac.querySelectorAll('[role="tab"]');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          var panel = document.getElementById(t.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !on;
+        });
+      });
+    });
+  }
+
+  // Random moment card
+  var mom = document.querySelector('.sb-moment');
+  if (mom) {
+    var card = mom.querySelector('.sb-moment-card');
+    var txt = mom.querySelector('.sb-moment-text');
+    var post = mom.querySelector('.sb-moment-post');
+    var list = [], last = -1;
+    function roll() {
+      if (!list.length) return;
+      var i = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && i === last) i = (i + 1) % list.length;
+      last = i;
+      txt.textContent = list[i].t;
+      post.textContent = list[i].p;
+      card.href = list[i].u;
+    }
+    mom.querySelector('.sb-moment-roll').addEventListener('click', roll);
+    fetch(mom.dataset.json).then(function (r) { return r.json(); }).then(function (d) {
+      list = d || [];
+      if (list.length) roll();
+      else txt.textContent = '在月度小结里用「- **加粗句**」记录小事后会自动出现在这里。';
+    }).catch(function () { mom.hidden = true; });
+  }
+})();
+</script>
+{{ end }}

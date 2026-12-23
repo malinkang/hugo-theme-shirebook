@@ -1,0 +1,36 @@
+{{ define "main" }}
+{{- $sections := site.Params.mainSections | default (slice "post" "posts") -}}
+{{- $posts := where site.RegularPages "Section" "in" $sections -}}
+{{- $urls := slice -}}
+{{- range $posts -}}{{- $urls = $urls | append .RelPermalink -}}{{- end -}}
+<div class="sb-container sb-narrow" style="padding:64px 20px;text-align:center;">
+  <div class="sb-article random-jump" data-json="{{ "/moments.json" | relURL }}" data-fallback="{{ $urls | jsonify }}">
+    <h1 class="sb-article-title">正在为你抽签翻开一页手账…</h1>
+    <p class="sb-lede" style="margin-bottom:20px;">马上跳转至某个月度小结里的随机一句话。</p>
+    <a class="sb-btn sb-btn-primary" href="{{ "/archives/" | relURL }}">手动浏览全部博文</a>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.querySelector('.random-jump');
+  if (!el) return;
+  function fallbackJump() {
+    try {
+      var urls = JSON.parse(el.dataset.fallback || '[]');
+      if (urls.length) location.replace(urls[Math.floor(Math.random() * urls.length)]);
+    } catch (e) {}
+  }
+  fetch(el.dataset.json)
+    .then(function (r) { return r.json(); })
+    .then(function (list) {
+      if (list && list.length) {
+        var pick = list[Math.floor(Math.random() * list.length)];
+        location.replace(pick.u);
+      } else {
+        fallbackJump();
+      }
+    })
+    .catch(fallbackJump);
+})();
+</script>
+{{ end }}

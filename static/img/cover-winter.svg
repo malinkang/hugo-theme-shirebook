@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540">
+  <defs>
+    <linearGradient id="bgW" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF0F8"/>
+      <stop offset="55%" stop-color="#D8D7EC"/>
+      <stop offset="100%" stop-color="#A9A6CF"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="540" fill="url(#bgW)"/>
+  <circle cx="590" cy="140" r="72" fill="#FDFCFF" opacity="0.8"/>
+  <path d="M0 375 Q190 325 390 385 T800 350 L800 540 L0 540 Z" fill="#7D7AA8" opacity="0.26"/>
+  <path d="M0 430 Q260 395 540 440 T800 415 L800 540 L0 540 Z" fill="#5D5A8C" opacity="0.34"/>
+  <g fill="#FDFCFF" opacity="0.88">
+    <circle cx="150" cy="120" r="5"/><circle cx="240" cy="190" r="3.5"/><circle cx="330" cy="95" r="4"/>
+    <circle cx="440" cy="160" r="6"/><circle cx="200" cy="270" r="4.5"/><circle cx="490" cy="240" r="3.5"/>
+    <circle cx="660" cy="250" r="5"/><circle cx="120" cy="220" r="3"/><circle cx="380" cy="220" r="4"/>
+  </g>
+  <g transform="translate(260 220)" fill="#5D5A8C" opacity="0.45">
+    <polygon points="40,140 75,55 110,140"/><polygon points="95,150 140,35 185,150"/><polygon points="165,145 200,70 235,145"/>
+  </g>
+  <rect x="28" y="28" width="744" height="484" fill="none" stroke="#5D5A8C" stroke-opacity="0.22" stroke-width="1.5"/>
+</svg>

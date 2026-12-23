@@ -1,0 +1,21 @@
+{{- $season := "" -}}
+{{- if reflect.IsMap . -}}
+  {{- $season = .season | default "" -}}
+  {{- if not $season -}}
+    {{- $m := .month | default 12 -}}
+    {{- if in (slice 3 4 5) $m -}}{{- $season = "spring" -}}
+    {{- else if in (slice 6 7 8) $m -}}{{- $season = "summer" -}}
+    {{- else if in (slice 9 10 11) $m -}}{{- $season = "autumn" -}}
+    {{- else -}}{{- $season = "winter" -}}{{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $season = .Params.season | default "" -}}
+  {{- if not $season -}}
+    {{- $m := .Params.recapMonth | default (int (.Date.Format "1")) -}}
+    {{- if in (slice 3 4 5) $m -}}{{- $season = "spring" -}}
+    {{- else if in (slice 6 7 8) $m -}}{{- $season = "summer" -}}
+    {{- else if in (slice 9 10 11) $m -}}{{- $season = "autumn" -}}
+    {{- else -}}{{- $season = "winter" -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (printf "is-%s" $season) -}}

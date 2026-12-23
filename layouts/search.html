@@ -1,0 +1,66 @@
+{{ define "main" }}
+<div class="sb-container sb-narrow sb-search-page">
+  <header class="sb-archive-head">
+    <h1 class="sb-article-title">{{ .Title }}</h1>
+    <p class="sb-lede">基于纯静态 JSON 索引实时检索全站博文与食谱。</p>
+  </header>
+
+  <div class="sb-search-box">
+    <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "search" }}</span>
+    <input id="sb-q" type="search" placeholder="输入关键词搜索标题、摘要或正文..." autocomplete="off" autofocus>
+  </div>
+  <p class="sb-search-count" aria-live="polite"></p>
+  <ul class="sb-search-results"></ul>
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('sb-q');
+  var listEl = document.querySelector('.sb-search-results');
+  var countEl = document.querySelector('.sb-search-count');
+  var docs = [];
+
+  function esc(s) {
+    return (s || '').replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function highlight(text, kw) {
+    var safe = esc(text);
+    if (!kw) return safe;
+    var re = new RegExp('(' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+    return safe.replace(re, '<mark>$1</mark>');
+  }
+  function run() {
+    var kw = input.value.trim();
+    listEl.innerHTML = '';
+    if (!kw) { countEl.textContent = ''; return; }
+    var lower = kw.toLowerCase();
+    var hits = docs.filter(function (d) {
+      return (d.title + ' ' + d.description + ' ' + d.content).toLowerCase().indexOf(lower) !== -1;
+    });
+    countEl.textContent = '找到 ' + hits.length + ' 条结果';
+    hits.slice(0, 30).forEach(function (d) {
+      var idx = d.content.toLowerCase().indexOf(lower);
+      var snippet = d.description || '';
+      if (idx !== -1) {
+        var start = Math.max(0, idx - 32);
+        snippet = (start > 0 ? '…' : '') + d.content.slice(start, idx + 84) + '…';
+      }
+      var li = document.createElement('li');
+      li.innerHTML =
+        '<a href="' + esc(d.permalink) + '">' +
+          '<div class="sb-postlist-title">' + highlight(d.title, kw) + '</div>' +
+          '<div class="sb-postlist-desc" style="margin-top:4px">' + esc(d.date) + ' · ' + highlight(snippet, kw) + '</div>' +
+        '</a>';
+      listEl.appendChild(li);
+    });
+  }
+
+  fetch('{{ "/search/index.json" | relURL }}')
+    .then(function (r) { return r.json(); })
+    .then(function (data) { docs = data || []; run(); });
+  input.addEventListener('input', run);
+})();
+</script>
+{{ end }}

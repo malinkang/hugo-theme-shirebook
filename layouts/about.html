@@ -1,0 +1,66 @@
+{{ define "main" }}
+{{- $recapTag := site.Params.recapTag | default "日常小结" -}}
+{{- $posts := where site.RegularPages "Section" "in" (site.Params.mainSections | default (slice "post")) -}}
+{{- $recapCount := 0 -}}
+{{- $totalWords := 0 -}}
+{{- range $posts -}}
+  {{- $totalWords = add $totalWords .WordCount -}}
+  {{- if or .Params.isRecap (in (.Params.tags | default slice) $recapTag) -}}{{- $recapCount = add $recapCount 1 -}}{{- end -}}
+{{- end -}}
+{{- $wordLabel := cond (ge $totalWords 10000) (printf "%.1f 万" (div (float $totalWords) 10000.0)) (printf "%.1fK" (div (float $totalWords) 1000.0)) -}}
+{{- $hasToc := and .TableOfContents (gt (len .TableOfContents) 45) -}}
+<div class="sb-container sb-post{{ if $hasToc }} has-toc{{ end }}">
+  <div>
+    <article class="sb-article">
+      <header class="sb-article-head">
+        <h1 class="sb-article-title">{{ .Title }}</h1>
+        {{- with .Description }}<p class="sb-lede">{{ . }}</p>{{ end }}
+      </header>
+
+      <div class="sb-idcard">
+        <img src="{{ site.Params.avatar | default "/img/avatar.svg" | relURL }}" alt="{{ site.Params.author }}">
+        <div>
+          <h2 class="sb-idcard-name">{{ site.Params.author }} {{ with site.Params.authorHandle }}<small style="font-weight:400;color:var(--sb-muted);">{{ . }}</small>{{ end }}</h2>
+          <p class="sb-idcard-bio">{{ site.Params.authorBio }}</p>
+          <div class="sb-idcard-stats">
+            <span>博文 <b>{{ len $posts }}</b> 篇</span>
+            <span>每月小结 <b>{{ $recapCount }}</b> 篇</span>
+            <span>累计 <b>{{ $wordLabel }}</b> 字</span>
+          </div>
+        </div>
+      </div>
+
+      {{- if $hasToc }}
+      <details class="sb-toc-inline">
+        <summary>目录</summary>
+        <nav class="sb-toc" aria-label="本文目录">{{ partial "toc-body.html" . }}</nav>
+      </details>
+      {{- end }}
+
+      <div class="sb-prose article-content">{{ .Content }}</div>
+    </article>
+    {{ partial "comments.html" . }}
+  </div>
+  {{- if $hasToc }}
+  <aside class="sb-toc-rail" aria-label="目录">
+    <nav class="sb-toc" aria-label="目录">
+      <p class="sb-toc-title">目录</p>
+      {{ partial "toc-body.html" . }}
+    </nav>
+  </aside>
+  <div class="sb-toc-float">
+    <div class="sb-toc-sheet" id="sb-toc-sheet" hidden>
+      <p class="sb-toc-title">目录</p>
+      <nav class="sb-toc" aria-label="本文目录">{{ partial "toc-body.html" . }}</nav>
+    </div>
+    <button type="button" class="sb-toc-fab" aria-label="目录" aria-controls="sb-toc-sheet" aria-expanded="false">
+      <svg class="sb-i-list" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>
+      <svg class="sb-i-close" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  {{- end }}
+</div>
+{{- if $hasToc }}
+{{ partial "toc-script.html" . }}
+{{- end }}
+{{ end }}

@@ -1,0 +1,16 @@
+{{- $raw := .Params.cover | default .Params.image | default "" -}}
+{{- $url := "" -}}
+{{- if $raw -}}
+  {{- if or (hasPrefix $raw "http://") (hasPrefix $raw "https://") (hasPrefix $raw "//") -}}
+    {{- $url = $raw -}}
+  {{- else if hasPrefix $raw "/" -}}
+    {{- $url = $raw | relURL -}}
+  {{- else -}}
+    {{- with .Resources.GetMatch $raw -}}
+      {{- $url = .RelPermalink -}}
+    {{- else -}}
+      {{- $url = $raw | relURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

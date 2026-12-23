@@ -1,0 +1,71 @@
+{{- $sections := site.Params.mainSections | default (slice "post" "posts") -}}
+{{- $posts := where site.RegularPages "Section" "in" $sections -}}
+{{- $totalWords := 0 -}}
+{{- range $posts }}{{- $totalWords = add $totalWords .WordCount -}}{{- end -}}
+{{- $wordLabel := printf "%d 字" $totalWords -}}
+{{- if ge $totalWords 10000 -}}
+  {{- $wordLabel = printf "%.1f 万字" (div (float $totalWords) 10000.0) -}}
+{{- else if ge $totalWords 1000 -}}
+  {{- $wordLabel = printf "%.1fK 字" (div (float $totalWords) 1000.0) -}}
+{{- end -}}
+{{- $since := site.Params.since | default "" -}}
+{{- if and (not $since) site.Params.footer site.Params.footer.since -}}
+  {{- $since = printf "%v-01-01" site.Params.footer.since -}}
+{{- end -}}
+{{- if and (not $since) (gt (len $posts) 0) -}}
+  {{- $oldest := index ($posts.ByDate) 0 -}}
+  {{- $since = $oldest.Date.Format "2006-01-02" -}}
+{{- end -}}
+{{- if not $since -}}{{- $since = "2023-03-18" -}}{{- end -}}
+{{- $subscribePage := site.GetPage "/subscribe" -}}
+{{- $randomPage := site.GetPage "/random" -}}
+<footer class="sb-footer">
+  <div class="sb-container">
+    <div class="sb-footer-inner">
+      <div class="sb-footer-row">
+        <span>本博客已稳定运行 <span class="sb-running" data-since="{{ $since }}"></span></span>
+        <span class="sb-footer-pets" aria-hidden="true">
+          <span class="sb-pet" title="小黄猫">
+            <svg width="46" height="26" viewBox="0 0 46 26">
+              <rect x="12" y="10" width="20" height="10" rx="4" fill="#D4AE72"/>
+              <circle cx="32" cy="11" r="6" fill="#D4AE72"/>
+              <polygon points="28,6 30,1 33,6" fill="#D4AE72"/>
+              <polygon points="33,6 36,1 38,6" fill="#D4AE72"/>
+              <circle cx="34" cy="10.5" r="1.1" fill="#2B2A33"/>
+              <path d="M12 13 Q5 8 7 4" fill="none" stroke="#D4AE72" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="16" y1="20" x2="15" y2="25" stroke="#B5844A" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="21" y1="20" x2="22" y2="25" stroke="#B5844A" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="27" y1="20" x2="26" y2="25" stroke="#B5844A" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="31" y1="20" x2="32" y2="25" stroke="#B5844A" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="sb-pet" title="小黑猫">
+            <svg width="48" height="26" viewBox="0 0 46 26">
+              <rect x="12" y="10" width="20" height="10" rx="4" fill="#2B2A33"/>
+              <circle cx="32" cy="11" r="6" fill="#2B2A33"/>
+              <polygon points="28,6 30,1 33,6" fill="#2B2A33"/>
+              <polygon points="33,6 36,1 38,6" fill="#2B2A33"/>
+              <circle cx="34" cy="10.5" r="1.2" fill="#FDFCFF"/>
+              <path d="M12 13 Q4 10 6 5" fill="none" stroke="#2B2A33" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="16" y1="20" x2="17" y2="25" stroke="#2B2A33" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="21" y1="20" x2="20" y2="25" stroke="#2B2A33" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="27" y1="20" x2="28" y2="25" stroke="#2B2A33" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="31" y1="20" x2="30" y2="25" stroke="#2B2A33" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </span>
+      </div>
+      <div class="sb-footer-row sb-footer-meta">
+        <span>&copy; {{ substr $since 0 4 }}–{{ now.Year }} {{ site.Params.brandZh | default site.Title }} · {{ len $posts }} 篇 · {{ $wordLabel }}{{ with site.Params.copyright }} · {{ . }}{{ end }}</span>
+        <span class="sb-footer-links">
+          <a href="{{ "/index.xml" | relURL }}">RSS</a>
+          {{- if $subscribePage }}<a href="{{ $subscribePage.RelPermalink }}">邮件订阅</a>{{ end }}
+          {{- if $randomPage }}<a href="{{ $randomPage.RelPermalink }}">随机一篇</a>{{ end }}
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>
+<a href="#" class="sb-to-top" aria-label="返回顶部">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+</a>

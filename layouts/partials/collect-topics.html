@@ -1,0 +1,53 @@
+{{- $moments := partial "collect-moments.html" . -}}
+{{- $recapTag := site.Params.recapTag | default "日常小结" -}}
+{{- $sections := site.Params.mainSections | default (slice "post" "posts") -}}
+{{- $regularPosts := slice -}}
+{{- range (where site.RegularPages "Section" "in" $sections).ByDate.Reverse -}}
+  {{- if not (or .Params.isRecap (in (.Params.tags | default slice) $recapTag)) -}}
+    {{- $regularPosts = $regularPosts | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $topics := slice -}}
+{{- with hugo.Data.topics -}}
+  {{- range $idx, $cfg := . -}}
+    {{- $items := slice -}}
+    {{- range $m := $moments -}}
+      {{- $matched := false -}}
+      {{- range $kw := ($cfg.keywords | default slice) -}}
+        {{- if in (lower $m.full) (lower $kw) -}}
+          {{- $matched = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if $matched -}}
+        {{- $items = $items | append $m -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $related := slice -}}
+    {{- range $rp := $regularPosts -}}
+      {{- $rmatch := false -}}
+      {{- $hay := lower (printf "%s %s %s" $rp.Title ($rp.Description | default "") (delimit ($rp.Params.tags | default slice) " ")) -}}
+      {{- range $tg := ($cfg.tags | default slice) -}}
+        {{- if in ($rp.Params.tags | default slice) $tg -}}{{- $rmatch = true -}}{{- end -}}
+      {{- end -}}
+      {{- if not $rmatch -}}
+        {{- range $kw := ($cfg.keywords | default slice) -}}
+          {{- if in $hay (lower $kw) -}}{{- $rmatch = true -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if $rmatch -}}
+        {{- $related = $related | append $rp -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $total := add (len $items) (len $related) -}}
+    {{- $topics = $topics | append (dict
+      "index" $idx
+      "id" ($cfg.id | default (printf "topic-%d" $idx))
+      "name" $cfg.name
+      "items" $items
+      "related" $related
+      "momentCount" (len $items)
+      "count" $total
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $topics -}}

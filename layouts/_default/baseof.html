@@ -1,0 +1,217 @@
+{{- $bodyClass := "sb-page" -}}
+{{- if .IsHome -}}
+  {{- $bodyClass = "sb-home" -}}
+{{- else if eq .Layout "archives" -}}
+  {{- $bodyClass = "sb-list sb-archives" -}}
+{{- else if eq .Layout "topics" -}}
+  {{- $bodyClass = "template-topics sb-page" -}}
+{{- else if or (eq .Kind "taxonomy") (eq .Kind "term") -}}
+  {{- $bodyClass = "sb-list sb-terms" -}}
+{{- else if not .IsPage -}}
+  {{- $bodyClass = "sb-list" -}}
+{{- end -}}
+<!doctype html>
+<html lang="{{ site.Language.Lang | default "zh-cn" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description | default site.Params.subtitle }}{{ end }}">
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" href="{{ site.Params.favicon | default "/img/favicon.svg" | relURL }}" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ "index.xml" | absURL }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Uncial+Antiqua&display=swap">
+  {{- $css := resources.Get "css/main.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  <meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+  <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description | default site.Params.subtitle }}{{ end }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+  {{- with site.Params.fediverseCreator }}<meta name="fediverse:creator" content="{{ . }}">{{ end -}}
+  {{- if and site.Params.umamiScript site.Params.umamiWebsiteId }}
+  <script defer src="{{ site.Params.umamiScript }}" data-website-id="{{ site.Params.umamiWebsiteId }}"></script>
+  {{- end }}
+  {{- if site.Params.openHeartEndpoint }}
+  <script type="module" src="https://unpkg.com/open-heart-element"></script>
+  {{- end }}
+  {{- if site.Params.mailerLiteAccount }}
+  <script>(function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);},l=d.createElement(e),l.async=1,l.src=u,n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');ml('account', {{ site.Params.mailerLiteAccount | jsonify }});</script>
+  {{- end }}
+</head>
+<body class="{{ $bodyClass }}">
+  {{ partial "header.html" . }}
+  <div class="sb-wrap">
+    {{ block "main" . }}{{ end }}
+  </div>
+  {{ partial "footer.html" . }}
+  <script>
+  (function () {
+    // Sticky header measurement (--sb-header-h) & scroll-to-top
+    var header = document.querySelector('.sb-header');
+    var docEl = document.documentElement;
+    var toTop = document.querySelector('.sb-to-top');
+    if (header) {
+      var fullH = 0, stuckH = 0, ticking = false, prevStuck = null;
+      function applyHeader() {
+        ticking = false;
+        var stuck = window.scrollY > 8;
+        if (toTop) toTop.classList.toggle('is-shown', window.scrollY > window.innerHeight * 0.65);
+        if (stuck === prevStuck) return;
+        prevStuck = stuck;
+        header.classList.toggle('is-stuck', stuck);
+        header.style.marginBottom = stuck ? (fullH - stuckH) + 'px' : '';
+      }
+      window.measure = function () {
+        prevStuck = null;
+        header.style.marginBottom = '';
+        header.classList.remove('is-stuck');
+        fullH = header.offsetHeight;
+        header.classList.add('is-stuck');
+        stuckH = header.offsetHeight;
+        docEl.style.setProperty('--sb-header-h', stuckH + 'px');
+        applyHeader();
+      };
+      window.measure();
+      window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(applyHeader); }
+      }, { passive: true });
+      var lastW = window.innerWidth;
+      window.addEventListener('resize', function () {
+        if (window.innerWidth === lastW) return;
+        lastW = window.innerWidth;
+        window.measure();
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(window.measure);
+      }
+    } else if (toTop) {
+      window.addEventListener('scroll', function () {
+        toTop.classList.toggle('is-shown', window.scrollY > window.innerHeight * 0.65);
+      }, { passive: true });
+    }
+    if (toTop) {
+      toTop.addEventListener('click', function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // Mobile nav drawer & dropdown group
+    var menuBtn = document.querySelector('.sb-menu-btn');
+    var nav = document.getElementById('sb-nav');
+    if (menuBtn && nav) {
+      function setMenu(open) {
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        nav.classList.toggle('is-open', open);
+      }
+      menuBtn.addEventListener('click', function () {
+        setMenu(!nav.classList.contains('is-open'));
+      });
+      document.addEventListener('click', function (e) {
+        if (nav.classList.contains('is-open') && !(header && header.contains(e.target))) setMenu(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setMenu(false);
+      });
+    }
+    document.querySelectorAll('.sb-nav-group').forEach(function (group) {
+      var btn = group.querySelector('.sb-nav-trigger');
+      if (!btn) return;
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = !group.classList.contains('is-open');
+        group.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (window.measure) window.measure();
+      });
+      group.addEventListener('mouseleave', function () {
+        if (window.matchMedia('(min-width: 761px)').matches) {
+          group.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if (!group.contains(e.target)) {
+          group.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+
+    // Running time counter
+    var runEl = document.querySelector('.sb-running');
+    if (runEl && runEl.dataset.since) {
+      var s = new Date(runEl.dataset.since.replace(/-/g, '/'));
+      var now = new Date();
+      var y = now.getFullYear() - s.getFullYear();
+      var m = now.getMonth() - s.getMonth();
+      var d = now.getDate() - s.getDate();
+      if (d < 0) { m -= 1; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if (m < 0) { y -= 1; m += 12; }
+      runEl.textContent = y + ' 年 ' + m + ' 月 ' + d + ' 天';
+    }
+
+    // Subscribe envelope accordions & copy RSS
+    ['sb-sub-email', 'sb-sub-rss'].forEach(function (id) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      var head = box.querySelector('.sb-sub-head');
+      head.addEventListener('click', function () {
+        var open = !box.classList.contains('is-open');
+        box.classList.toggle('is-open', open);
+        head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    });
+    document.querySelectorAll('.sb-sub-copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var txt = btn.dataset.copy || '';
+        if (navigator.clipboard && txt) {
+          navigator.clipboard.writeText(txt).then(function () {
+            var prev = btn.textContent;
+            btn.textContent = '已复制 ✓';
+            setTimeout(function () { btn.textContent = prev; }, 1800);
+          });
+        }
+      });
+    });
+
+    // OpenHeart remote & local demo stamp
+    if (window.customElements && document.querySelector('open-heart')) {
+      window.customElements.whenDefined('open-heart').then(function () {
+        document.querySelectorAll('open-heart').forEach(function (el) { el.getCount && el.getCount(); });
+      });
+      window.addEventListener('open-heart', function (e) {
+        if (e && e.target) {
+          e.target.classList.add('is-just-liked');
+          e.target.getCount && e.target.getCount();
+        }
+      });
+    }
+    document.querySelectorAll('.sb-heart-local').forEach(function (btn) {
+      var key = btn.dataset.key;
+      var countEl = btn.querySelector('.sb-heart-count');
+      var liked = localStorage.getItem(key) === '1';
+      var count = parseInt(localStorage.getItem(key + ':n') || '0', 10);
+      function render() {
+        btn.classList.toggle('is-liked', liked);
+        btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        if (countEl) countEl.textContent = String(count);
+      }
+      render();
+      btn.addEventListener('click', function () {
+        liked = !liked;
+        count = liked ? count + 1 : Math.max(0, count - 1);
+        localStorage.setItem(key, liked ? '1' : '0');
+        localStorage.setItem(key + ':n', String(count));
+        btn.classList.add('is-just-liked');
+        setTimeout(function () { btn.classList.remove('is-just-liked'); }, 260);
+        render();
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

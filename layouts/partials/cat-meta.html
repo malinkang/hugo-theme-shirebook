@@ -1,0 +1,27 @@
+{{- $slug := string . -}}
+{{- $key := lower $slug -}}
+{{- $meta := dict -}}
+{{- with site.Params.categoryMeta -}}
+  {{- with index . $slug -}}
+    {{- $meta = . -}}
+  {{- else -}}
+    {{- with index . $key -}}
+      {{- $meta = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $palette := slice "#d09daa" "#8bb4b2" "#d7b64d" "#a4a6c1" "#b89da8" "#8da89c" -}}
+{{- $hash := len $slug -}}
+{{- range $i, $ch := split $slug "" -}}
+  {{- $hash = add $hash (mul (add $i 1) (len $ch)) -}}
+{{- end -}}
+{{- $fallbackColor := index $palette (mod $hash (len $palette)) -}}
+{{- $name := $slug -}}
+{{- $color := $fallbackColor -}}
+{{- $desc := "" -}}
+{{- if $meta -}}
+  {{- with $meta.name -}}{{- $name = . -}}{{- end -}}
+  {{- with $meta.color -}}{{- $color = . -}}{{- end -}}
+  {{- with $meta.desc -}}{{- $desc = . -}}{{- end -}}
+{{- end -}}
+{{- return (dict "name" $name "color" $color "desc" $desc) -}}

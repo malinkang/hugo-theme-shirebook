@@ -1,0 +1,14 @@
+{{- $sections := (site.Params.mainSections | default (slice "post" "posts")) | append "recipe" -}}
+{{- $pages := where site.RegularPages "Section" "in" $sections -}}
+{{- $items := slice -}}
+{{- range $pages.ByDate.Reverse -}}
+  {{- $items = $items | append (dict
+    "title" .Title
+    "description" (.Description | default "")
+    "date" (.Date.Format "2006.01.02")
+    "permalink" .RelPermalink
+    "section" .Section
+    "content" (.Plain | replaceRE `\s+` " ")
+  ) -}}
+{{- end -}}
+{{- $items | jsonify -}}

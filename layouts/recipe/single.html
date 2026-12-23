@@ -1,0 +1,26 @@
+{{ define "main" }}
+<div class="sb-container sb-post">
+  <div>
+    <article class="sb-recipe-sheet">
+      <header class="sb-article-head">
+        <div class="sb-recipe-kicker">
+          <a href="{{ "/recipe/" | relURL }}">食谱</a>
+          {{- with .Params.recipe_tags }}
+          <span aria-hidden="true">·</span>
+          <a href="{{ printf "/recipe/#%s" (index . 0 | urlize) | relURL }}">{{ index . 0 }}</a>
+          {{- end }}
+        </div>
+        <div class="sb-titleblock">
+          <h1 class="sb-article-title">{{ .Title }}</h1>
+        </div>
+        <p class="sb-recipe-date"><time datetime="{{ .Date.Format "2006-01" }}">{{ .Date.Format "2006.01" }}</time></p>
+      </header>
+      <div class="sb-prose article-content">{{ .Content }}</div>
+      <footer class="sb-post-footer">
+        {{ partial "open-heart.html" . }}
+      </footer>
+    </article>
+    {{ partial "comments.html" . }}
+  </div>
+</div>
+{{ end }}

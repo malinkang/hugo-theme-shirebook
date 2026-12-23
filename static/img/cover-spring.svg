@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540">
+  <defs>
+    <linearGradient id="bgSp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EFF8F3"/>
+      <stop offset="55%" stop-color="#CBE6D8"/>
+      <stop offset="100%" stop-color="#8DC3AC"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="540" fill="url(#bgSp)"/>
+  <circle cx="600" cy="155" r="82" fill="#FAFFFC" opacity="0.76"/>
+  <path d="M0 390 Q240 320 480 380 T800 355 L800 540 L0 540 Z" fill="#5A9A80" opacity="0.24"/>
+  <path d="M0 445 Q280 410 550 445 T800 420 L800 540 L0 540 Z" fill="#3F7F68" opacity="0.32"/>
+  <g transform="translate(175 150)" fill="none" stroke="#2F6A55" stroke-width="3" opacity="0.62">
+    <path d="M90 230 Q100 140 165 75"/>
+    <ellipse cx="145" cy="110" rx="34" ry="15" transform="rotate(-32 145 110)" fill="#8DC3AC" opacity="0.65"/>
+    <ellipse cx="115" cy="155" rx="32" ry="14" transform="rotate(24 115 155)" fill="#8DC3AC" opacity="0.65"/>
+    <ellipse cx="180" cy="70" rx="28" ry="13" transform="rotate(-12 180 70)" fill="#6EB096" opacity="0.65"/>
+  </g>
+  <rect x="28" y="28" width="744" height="484" fill="none" stroke="#3F7F68" stroke-opacity="0.22" stroke-width="1.5"/>
+</svg>

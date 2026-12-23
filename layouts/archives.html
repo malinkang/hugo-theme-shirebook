@@ -1,0 +1,231 @@
+{{ define "main" }}
+{{- $recapTag := site.Params.recapTag | default "日常小结" -}}
+{{- $sections := site.Params.mainSections | default (slice "post" "posts") -}}
+{{- $posts := (where site.RegularPages "Section" "in" $sections).ByDate.Reverse -}}
+{{- $totalWords := 0 -}}
+{{- $recapCount := 0 -}}
+{{- $yearInts := slice -}}
+{{- range $posts -}}
+  {{- $totalWords = add $totalWords .WordCount -}}
+  {{- $isR := or .Params.isRecap (in (.Params.tags | default slice) $recapTag) -}}
+  {{- if $isR -}}{{- $recapCount = add $recapCount 1 -}}{{- end -}}
+  {{- $ay := int (.Date.Format "2006") -}}
+  {{- if and $isR .Params.recapYear -}}{{- $ay = int .Params.recapYear -}}{{- end -}}
+  {{- if not (in $yearInts $ay) -}}{{- $yearInts = $yearInts | append $ay -}}{{- end -}}
+{{- end -}}
+{{- $years := sort $yearInts "value" "desc" -}}
+{{- $wordNum := cond (ge $totalWords 10000) (printf "%.1f" (div (float $totalWords) 10000.0)) (printf "%.1f" (div (float $totalWords) 1000.0)) -}}
+{{- $wordUnit := cond (ge $totalWords 10000) "万字" "K 字" -}}
+{{- $since := site.Params.since | default "" -}}
+{{- if and (not $since) site.Params.footer site.Params.footer.since -}}
+  {{- $since = printf "%v.01" site.Params.footer.since -}}
+{{- end -}}
+{{- if and (not $since) (gt (len $posts) 0) -}}
+  {{- $oldest := index ($posts.ByDate) 0 -}}
+  {{- $since = $oldest.Date.Format "2006.01" -}}
+{{- end -}}
+{{- if gt (len $since) 7 -}}{{- $since = substr $since 0 7 -}}{{- end -}}
+{{- $since = replaceRE "-" "." $since -}}
+{{- $monthNames := slice "一月" "二月" "三月" "四月" "五月" "六月" "七月" "八月" "九月" "十月" "十一月" "十二月" -}}
+{{- $descMonths := slice 12 11 10 9 8 7 6 5 4 3 2 1 -}}
+
+<div class="sb-container sb-archive">
+  <header class="sb-archive-head">
+    <div class="sb-archive-titlerow">
+      <h1 class="sb-article-title">{{ .Title | default "博文" }}</h1>
+      {{- if gt $recapCount 0 }}
+      <button type="button" class="sb-recaptoggle" role="switch" aria-checked="true">
+        显示月小结<i class="sb-switch" aria-hidden="true"></i>
+      </button>
+      {{- end }}
+    </div>
+    <p class="sb-archive-stats">共 <b>{{ len $posts }}</b> 篇 · <b>{{ $wordNum }}</b> {{ $wordUnit }}{{ with $since }} · 始于 {{ . }}{{ end }}</p>
+    {{- if gt (len site.Taxonomies.categories) 0 }}
+    <div class="sb-catfilter" role="group" aria-label="按分类筛选">
+      <button type="button" data-cat="" aria-pressed="true">全部<span data-full="{{ len $posts }}">{{ len $posts }}</span></button>
+      {{- range site.Taxonomies.categories.ByCount }}
+      {{- $slug := lower .Name -}}
+      {{- $meta := partial "cat-meta.html" .Name -}}
+      <button type="button" data-cat="{{ $slug }}" aria-pressed="false"><i style="background:{{ $meta.color }}"></i>{{ $meta.name }}<span data-full="{{ .Count }}">{{ .Count }}</span></button>
+      {{- end }}
+    </div>
+    {{- end }}
+  </header>
+
+  {{- if gt (len $years) 0 }}
+  <nav class="sb-yearnav" aria-label="按年份跳转">
+    {{- range $y := $years }}
+      {{- $yc := 0 -}}
+      {{- range $posts -}}
+        {{- $isR := or .Params.isRecap (in (.Params.tags | default slice) $recapTag) -}}
+        {{- $ay := int (.Date.Format "2006") -}}
+        {{- if and $isR .Params.recapYear -}}{{- $ay = int .Params.recapYear -}}{{- end -}}
+        {{- if eq $ay $y -}}{{- $yc = add $yc 1 -}}{{- end -}}
+      {{- end -}}
+    <a href="#y-{{ $y }}">{{ $y }}<span data-full="{{ $yc }}">{{ $yc }}</span></a>
+    {{- end }}
+  </nav>
+
+  {{- range $y := $years }}
+    {{- $yPosts := slice -}}
+    {{- $yWords := 0 -}}
+    {{- range $posts -}}
+      {{- $isR := or .Params.isRecap (in (.Params.tags | default slice) $recapTag) -}}
+      {{- $ay := int (.Date.Format "2006") -}}
+      {{- if and $isR .Params.recapYear -}}{{- $ay = int .Params.recapYear -}}{{- end -}}
+      {{- if eq $ay $y -}}
+        {{- $yPosts = $yPosts | append . -}}
+        {{- $yWords = add $yWords .WordCount -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $yWordLabel := cond (ge $yWords 10000) (printf "%.1f 万字" (div (float $yWords) 10000.0)) (printf "%.1fK 字" (div (float $yWords) 1000.0)) -}}
+    {{- $yFull := printf "%d 篇 · %s" (len $yPosts) $yWordLabel -}}
+  <section class="sb-ayear" id="y-{{ $y }}" aria-labelledby="y-{{ $y }}-title">
+    <h2 class="sb-ayear-title" id="y-{{ $y }}-title">{{ $y }}<span data-full="{{ $yFull }}">{{ $yFull }}</span></h2>
+    <ol class="sb-amonths">
+      {{- range $m := $descMonths }}
+        {{- $mPosts := slice -}}
+        {{- $mTerm := "" -}}
+        {{- range $yPosts -}}
+          {{- $isR := or .Params.isRecap (in (.Params.tags | default slice) $recapTag) -}}
+          {{- $am := int (.Date.Format "1") -}}
+          {{- if and $isR .Params.recapMonth -}}{{- $am = int .Params.recapMonth -}}{{- end -}}
+          {{- if eq $am $m -}}
+            {{- $mPosts = $mPosts | append . -}}
+            {{- if and (not $mTerm) .Params.solarTerm -}}{{- $mTerm = .Params.solarTerm -}}{{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if gt (len $mPosts) 0 }}
+          {{- $sea := "is-winter" -}}
+          {{- if and (ge $m 3) (le $m 5) -}}{{- $sea = "is-spring" -}}
+          {{- else if and (ge $m 6) (le $m 8) -}}{{- $sea = "is-summer" -}}
+          {{- else if and (ge $m 9) (le $m 11) -}}{{- $sea = "is-autumn" -}}
+          {{- end -}}
+      <li class="sb-amonth" id="m-{{ $y }}-{{ printf "%02d" $m }}">
+        <div class="sb-amonth-label {{ $sea }}">
+          <span class="sb-amonth-name">{{ index $monthNames (sub $m 1) }}</span>
+          {{- with $mTerm }}<span class="sb-amonth-term">{{ . }}</span>{{ end }}
+        </div>
+        <div class="sb-amonth-body">
+          {{- range $mPosts }}
+            {{- $isR := or .Params.isRecap (in (.Params.tags | default slice) $recapTag) -}}
+            {{- $catSlugs := slice -}}
+            {{- range (.Params.categories | default slice) -}}{{- $catSlugs = $catSlugs | append (lower .) -}}{{- end -}}
+            {{- $firstCat := "" -}}
+            {{- with .Params.categories -}}{{- $firstCat = index . 0 -}}{{- end -}}
+          <a class="sb-arow{{ if $isR }} is-recap{{ end }}" href="{{ .RelPermalink }}" data-cat="{{ delimit $catSlugs " " }}">
+            <span class="sb-arow-text">
+              <span class="sb-arow-title">{{ .Title }}</span>
+              {{- with .Description }}<span class="sb-arow-desc">{{ . }}</span>{{ end }}
+            </span>
+            <span class="sb-arow-meta">
+              {{- if $firstCat -}}
+                {{- $cm := partial "cat-meta.html" $firstCat -}}
+              <span class="sb-arow-cat" title="{{ $cm.name }}"><i style="background:{{ $cm.color }}"></i>{{ $cm.name }}</span>
+              {{- end -}}
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+            </span>
+          </a>
+          {{- end }}
+        </div>
+      </li>
+        {{- end }}
+      {{- end }}
+    </ol>
+  </section>
+  {{- end }}
+  {{- end }}
+</div>
+
+<script>
+(function () {
+  var yearnav = document.querySelector('.sb-yearnav');
+  var yearLinks = yearnav ? yearnav.querySelectorAll('a') : [];
+  var years = document.querySelectorAll('.sb-ayear');
+  var ticking = false;
+
+  function updateSpy() {
+    ticking = false;
+    if (!yearnav || !years.length) return;
+    var topVal = parseFloat(getComputedStyle(yearnav).top) || 0;
+    yearnav.classList.toggle('is-stuck', yearnav.getBoundingClientRect().top <= topVal + 0.5);
+    var active = document.querySelector('.sb-ayear:not([hidden])') || years[0];
+    years.forEach(function (sec) {
+      if (!sec.hidden && sec.getBoundingClientRect().top <= 160) active = sec;
+    });
+    yearLinks.forEach(function (a) {
+      a.classList.toggle('is-current', active && a.hash === '#' + active.id);
+    });
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(updateSpy); }
+  }, { passive: true });
+  updateSpy();
+
+  var catBtns = document.querySelectorAll('.sb-catfilter button[data-cat]');
+  var toggle = document.querySelector('.sb-recaptoggle');
+  var rows = document.querySelectorAll('.sb-arow');
+  var state = { cat: '', noRecaps: false };
+
+  function matches(row, cat) {
+    var cats = (row.dataset.cat || '').split(' ').filter(Boolean);
+    var okCat = !cat || cats.indexOf(cat) >= 0;
+    var okRecap = !(state.noRecaps && row.classList.contains('is-recap'));
+    return okCat && okRecap;
+  }
+
+  function apply() {
+    var cat = state.cat;
+    var filtered = !!cat || state.noRecaps;
+    catBtns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.dataset.cat === cat ? 'true' : 'false');
+      var sp = btn.querySelector('span');
+      if (!sp) return;
+      if (!state.noRecaps) { sp.textContent = sp.dataset.full; return; }
+      var n = 0;
+      rows.forEach(function (r) { if (matches(r, btn.dataset.cat)) n++; });
+      sp.textContent = String(n);
+    });
+    if (toggle) toggle.setAttribute('aria-checked', state.noRecaps ? 'false' : 'true');
+    rows.forEach(function (r) { r.hidden = !matches(r, cat); });
+    document.querySelectorAll('.sb-amonth').forEach(function (m) {
+      m.hidden = !m.querySelector('.sb-arow:not([hidden])');
+    });
+    years.forEach(function (sec) {
+      sec.hidden = !sec.querySelector('.sb-amonth:not([hidden])');
+      var count = sec.querySelectorAll('.sb-arow:not([hidden])').length;
+      var sp = sec.querySelector('.sb-ayear-title span');
+      if (sp) sp.textContent = filtered ? (count + ' 篇') : sp.dataset.full;
+      var navLink = document.querySelector('.sb-yearnav a[href="#' + sec.id + '"]');
+      if (navLink) {
+        navLink.hidden = sec.hidden;
+        var nsp = navLink.querySelector('span');
+        if (nsp) nsp.textContent = filtered ? String(count) : nsp.dataset.full;
+      }
+    });
+    var url = new URL(location.href);
+    if (cat) url.searchParams.set('category', cat); else url.searchParams.delete('category');
+    if (state.noRecaps) url.searchParams.set('recaps', '0'); else url.searchParams.delete('recaps');
+    history.replaceState(null, '', url);
+    updateSpy();
+  }
+
+  catBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.cat = btn.dataset.cat;
+      apply();
+    });
+  });
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      state.noRecaps = !state.noRecaps;
+      apply();
+    });
+  }
+  var sp = new URLSearchParams(location.search);
+  state.cat = (sp.get('category') || '').toLowerCase();
+  state.noRecaps = sp.get('recaps') === '0';
+  if (state.cat || state.noRecaps) apply();
+})();
+</script>
+{{ end }}

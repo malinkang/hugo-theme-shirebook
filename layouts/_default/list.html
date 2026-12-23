@@ -1,0 +1,25 @@
+{{ define "main" }}
+{{- $paginator := .Paginate .Pages.ByDate.Reverse -}}
+<div class="sb-container sb-narrow">
+  <header class="sb-archive-head">
+    <h1 class="sb-article-title">{{ .Title }}</h1>
+    <p class="sb-archive-stats">共 <b>{{ len .Pages }}</b> 篇</p>
+  </header>
+  <ul class="sb-postlist is-postmark">
+    {{- range $paginator.Pages }}
+    {{- $sea := partial "season.html" . -}}
+    <li class="{{ $sea }}">
+      <a href="{{ .RelPermalink }}">
+        <span class="sb-postmark" aria-hidden="true"><small>{{ .Date.Format "2006" }}</small><b>{{ .Date.Format "01·02" }}</b></span>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+        <span class="sb-postlist-text">
+          <span class="sb-postlist-title">{{- with .Params.solarTerm }}<span class="sb-postlist-term">{{ . }}</span>{{ end -}}{{ .Title }}</span>
+          {{- with .Description }}<span class="sb-postlist-desc">{{ . }}</span>{{ end }}
+        </span>
+      </a>
+    </li>
+    {{- end }}
+  </ul>
+  {{ partial "pagination.html" $paginator }}
+</div>
+{{ end }}

@@ -16,7 +16,7 @@ Set the active theme in `hugo.toml` or `config.yml`.
 theme = "shirebook"
 ```
 
-The theme supports Hugo 0.162 and newer. It uses the modern `[pagination]` configuration and falls back to `post` or `posts` when `params.mainSections` is not set.
+The theme is tested with Hugo 0.173.0 and newer. It uses the modern `[pagination]` configuration and falls back to `post` or `posts` when `params.mainSections` is not set.
 
 ## Comments
 

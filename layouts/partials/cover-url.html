@@ -1,4 +1,7 @@
 {{- $raw := .Params.cover | default .Params.image | default "" -}}
+{{- if reflect.IsMap $raw -}}
+  {{- $raw = $raw.linkFullImages | default $raw.linkfullimages | default $raw.url | default "" -}}
+{{- end -}}
 {{- $url := "" -}}
 {{- if $raw -}}
   {{- if or (hasPrefix $raw "http://") (hasPrefix $raw "https://") (hasPrefix $raw "//") -}}

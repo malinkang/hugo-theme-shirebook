@@ -19,7 +19,8 @@
       <link>{{ .Permalink }}</link>
       <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
       <guid>{{ .Permalink }}</guid>
-      <description>{{ "<![CDATA[" | safeHTML }}{{ with .Params.cover }}<img src="{{ . | absURL }}" alt="{{ $.Title }}" />{{ end }}{{ .Content | safeHTML }}{{ "]]>" | safeHTML }}</description>
+      {{- $cover := partial "cover-url.html" . -}}
+      <description>{{ "<![CDATA[" | safeHTML }}{{ with $cover }}<img src="{{ . | absURL }}" alt="{{ $.Title }}" />{{ end }}{{ .Content | safeHTML }}{{ "]]>" | safeHTML }}</description>
     </item>
     {{- end }}
   </channel>

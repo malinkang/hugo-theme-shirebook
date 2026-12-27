@@ -13,9 +13,6 @@
 {{- end -}}
 {{- if not $subtitle -}}{{- $subtitle = site.Params.description | default "" -}}{{- end -}}
 
-{{- $archivesPage := or (site.GetPage "/archives") (site.GetPage "/pages/archives") -}}
-{{- $archivesURL := "/archives/" | relURL -}}
-{{- with $archivesPage }}{{- $archivesURL = .RelPermalink -}}{{- end -}}
 {{- $topicsPage := site.GetPage "/topics" -}}
 {{- $randomPage := site.GetPage "/random" -}}
 {{- $recipePages := where site.RegularPages "Section" "recipe" -}}
@@ -23,6 +20,7 @@
 {{- $aboutPage := site.GetPage "/about" -}}
 {{- $subscribePage := site.GetPage "/subscribe" -}}
 {{- $searchPage := site.GetPage "/search" -}}
+{{- $mediaPage := site.GetPage "/media" -}}
 
 <header class="sb-header">
   <div class="sb-container sb-header-inner">
@@ -43,15 +41,6 @@
     </button>
 
     <nav class="sb-nav" id="sb-nav" aria-label="主导航">
-      <a href="https://trip.malinkang.com/">
-        <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "trip" }}</span>
-        <span class="sb-nav-label">旅程</span>
-      </a>
-      <a href="{{ $archivesURL }}"{{ if eq $cur $archivesURL }} aria-current="page"{{ end }}>
-        <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "archive" }}</span>
-        <span class="sb-nav-label">博文</span>
-      </a>
-
       <div class="sb-nav-group{{ if $inIndex }} is-current{{ end }}">
         <button class="sb-nav-trigger" type="button" aria-expanded="false" aria-controls="sb-subnav-index">
           <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "index" }}</span>
@@ -81,6 +70,27 @@
           {{- end }}
         </div>
       </div>
+
+      {{- if $mediaPage }}
+      <div class="sb-nav-group{{ if hasPrefix $cur "/media/" }} is-current{{ end }}">
+        <button class="sb-nav-trigger" type="button" aria-expanded="false" aria-controls="sb-subnav-media">
+          <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" "media" }}</span>
+          <span class="sb-nav-label">影音</span>
+          {{ partial "icons.html" "caret" }}
+        </button>
+        <div class="sb-subnav" id="sb-subnav-media">
+          {{- range $slug, $label := dict "movie" "电影" "tv" "电视剧" "music" "音乐" "podcast" "播客" "book" "读书" }}
+          {{- $page := site.GetPage (printf "/media/%s" $slug) -}}
+          {{- if $page }}
+          <a href="{{ $page.RelPermalink }}"{{ if eq $cur $page.RelPermalink }} aria-current="page"{{ end }}>
+            <span class="sb-nav-ico" aria-hidden="true">{{ partial "icons.html" $slug }}</span>
+            <span class="sb-nav-label">{{ $label }}</span>
+          </a>
+          {{- end }}
+          {{- end }}
+        </div>
+      </div>
+      {{- end }}
 
       {{- if gt (len $recipePages) 0 }}
       <a href="{{ "/recipe/" | relURL }}"{{ if hasPrefix $cur "/recipe/" }} aria-current="page"{{ end }}>
